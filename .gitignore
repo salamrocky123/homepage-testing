@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.env*
+.vercel
+npm-debug.log*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
