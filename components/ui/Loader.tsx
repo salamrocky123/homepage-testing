@@ -10,11 +10,11 @@ import { useStore } from "@/lib/store";
  * the cast letter appears, the press is ready and the loader lifts.
  */
 const PHASES = [
-  "MELTING THE LEAD",
-  "CASTING THE TYPE",
-  "INKING THE ROLLERS",
-  "LOCKING THE CHASE",
-  "RUN THE PRESS",
+  "A CLOUD OF SORTS",
+  "GATHERING THE CUBES",
+  "THE MONOLITH STIRS",
+  "IT BECOMES A NAME",
+  "RESHAPE EVERYTHING",
 ];
 
 export default function Loader() {
@@ -76,7 +76,7 @@ export default function Loader() {
         </div>
       </div>
 
-      <div className="loader-word">UMESH — HOT METAL</div>
+      <div className="loader-word">UMESH — MONOLITH</div>
       <div className="loader-inner">
         <div className="loader-num">
           {String(Math.floor(disp)).padStart(3, "0")}
@@ -89,7 +89,7 @@ export default function Loader() {
           />
         </div>
       </div>
-      <div className="loader-foot">SETTING THE TYPE · BEST FULLSCREEN</div>
+      <div className="loader-foot">WATCH IT BECOME · BEST FULLSCREEN</div>
     </div>
   );
 }

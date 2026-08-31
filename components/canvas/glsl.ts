@@ -1,134 +1,75 @@
 /**
- * HOT METAL — central GLSL library.
- * A letterpress universe: billboarded glyph storms sampled from a
- * canvas atlas, falling type spray, and a paper floor with grain,
- * ink specks and faint cobalt register lines.
+ * MONOLITH — GLSL.
+ * One instanced cube field that morphs between formations read from a
+ * float DataTexture, with staggered mechanical blends, mid-morph
+ * turbulence, and fake lambert shading tuned for ink-on-paper.
  */
 
-export const ATLAS_COLS = 8;
-
-/* Charset baked into the glyph atlas (index = char id). */
-export const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .&?!:+-*/#";
-
-/* ================================================================== */
-/* GLYPH FIELD — instanced billboard quads, one draw call.             */
-/* Swarms by default; assembles into the hero word with staggered     */
-/* mechanical snaps; scroll velocity shatters it into spray.          */
-/* ================================================================== */
-export const GLYPH_VERT = /* glsl */ `
-attribute vec3 aOffset;
-attribute vec3 aHeroTarget;
-attribute float aChar;
-attribute float aScale;
+export const CUBE_VERT = /* glsl */ `
+attribute float aId;
 attribute float aSeed;
-attribute float aColor;
-uniform float uTime, uAssemble, uVel;
-varying vec2 vUv;
-varying float vChar;
-varying float vColor;
-void main(){
-  float t = uTime;
-  vec3 p = aOffset;
-  float s1 = fract(aSeed * 7.31);
-  float s2 = fract(aSeed * 13.77);
-  float s3 = fract(aSeed * 3.19);
-  p.x += sin(t * (0.20 + s1 * 0.30) + aSeed * 40.0) * 4.0;
-  p.y += sin(t * (0.15 + s2 * 0.25) + aSeed * 70.0) * 3.0;
-  p.z += cos(t * (0.18 + s3 * 0.20) + aSeed * 90.0) * 4.0;
-  vec3 dir = normalize(vec3(sin(aSeed * 99.0), cos(aSeed * 55.0), sin(aSeed * 31.0)));
-  p += dir * uVel * (2.0 + aSeed * 6.0);
-  float stag = clamp(uAssemble * 1.5 - aSeed * 0.5, 0.0, 1.0);
-  stag = stag * stag * (3.0 - 2.0 * stag);
-  vec3 pos = mix(p, aHeroTarget, stag);
-  vec2 corner = position.xy;
-  vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-  mv.xy += corner * aScale;
-  gl_Position = projectionMatrix * mv;
-  vUv = corner + 0.5;
-  vChar = aChar;
-  vColor = aColor;
-}
-`;
-
-export const GLYPH_FRAG = /* glsl */ `
+attribute float aTint;
+attribute float aSize;
+attribute vec3 aRot;
 uniform sampler2D uMap;
-uniform float uOpacity;
-varying vec2 vUv;
-varying float vChar;
-varying float vColor;
+uniform float uTime, uFrom, uTo, uBlend, uTexRows;
+varying float vTint;
+varying vec3 vN;
 void main(){
-  float cols = ${ATLAS_COLS}.0;
-  float ci = mod(vChar, cols);
-  float ri = floor(vChar / cols);
-  vec2 uv = vec2(
-    (ci + vUv.x) / cols,
-    1.0 - (ri + 1.0 - vUv.y) / cols
-  );
-  float a = texture2D(uMap, uv).a;
-  vec3 ink = vColor < 0.5 ? vec3(0.078, 0.078, 0.078)
-           : vColor < 1.5 ? vec3(1.0, 0.239, 0.0)
-           : vec3(0.114, 0.306, 0.847);
-  float alpha = a * uOpacity;
-  if (alpha < 0.01) discard;
-  gl_FragColor = vec4(ink, alpha);
-}
-`;
+  float band = step(16384.0, aId);
+  float col = mod(aId, 16384.0);
+  vec2 uvF = vec2((col + 0.5) / 16384.0, (uFrom * 2.0 + band + 0.5) / uTexRows);
+  vec2 uvT = vec2((col + 0.5) / 16384.0, (uTo * 2.0 + band + 0.5) / uTexRows);
+  vec3 A = texture2D(uMap, uvF).xyz;
+  vec3 B = texture2D(uMap, uvT).xyz;
 
-/* ================================================================== */
-/* TYPE SPRAY — glyphs pouring from open type-case drawers.            */
-/* ================================================================== */
-export const SPRAY_VERT = /* glsl */ `
-attribute vec3 aOffset;
-attribute float aChar;
-attribute float aScale;
-attribute float aSeed;
-attribute float aColor;
-uniform float uTime;
-varying vec2 vUv;
-varying float vChar;
-varying float vColor;
-void main(){
-  float speed = 1.5 + fract(aSeed * 7.0) * 2.0;
-  vec3 p = aOffset;
-  p.y = p.y - mod(uTime * speed + aSeed * 12.0, 9.0);
-  p.x += sin(uTime * 2.0 + aSeed * 20.0) * 0.4;
-  vec2 corner = position.xy;
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  mv.xy += corner * aScale;
-  gl_Position = projectionMatrix * mv;
-  vUv = corner + 0.5;
-  vChar = aChar;
-  vColor = aColor;
-}
-`;
+  // Staggered mechanical blend — cubes leave in waves, arrive in order.
+  float stag = clamp(uBlend * 1.6 - aSeed * 0.6, 0.0, 1.0);
+  stag = stag * stag * (3.0 - 2.0 * stag);
+  vec3 pos = mix(A, B, stag);
 
-/* ================================================================== */
-/* PAPER FLOOR — grain, sparse ink specks, cobalt register lines.      */
-/* ================================================================== */
-export const FLOOR_VERT = /* glsl */ `
-varying vec3 vW;
-void main(){
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vW = wp.xyz;
+  // Turbulence peaks mid-morph.
+  float mid = sin(3.14159 * stag);
+  pos += vec3(
+    sin(aSeed * 91.0 + uTime * 0.7),
+    cos(aSeed * 57.0 + uTime * 0.6),
+    sin(aSeed * 23.0 + uTime * 0.5)
+  ) * mid * 5.0;
+
+  // Idle breathing.
+  pos += vec3(
+    sin(uTime * 0.5 + aSeed * 40.0),
+    cos(uTime * 0.4 + aSeed * 60.0),
+    sin(uTime * 0.3 + aSeed * 80.0)
+  ) * 0.28;
+
+  // Fixed per-instance orientation.
+  float cx = cos(aRot.x), sx = sin(aRot.x);
+  float cy = cos(aRot.y), sy = sin(aRot.y);
+  float cz = cos(aRot.z), sz = sin(aRot.z);
+  mat3 R = mat3(cz, -sz, 0.0, sz, cz, 0.0, 0.0, 0.0, 1.0)
+         * mat3(cy, 0.0, sy, 0.0, 1.0, 0.0, -sy, 0.0, cy)
+         * mat3(1.0, 0.0, 0.0, 0.0, cx, -sx, 0.0, sx, cx);
+  vec3 local = R * (position * aSize * (1.0 + mid * 0.8));
+  vec3 nrm = R * normal;
+
+  vec4 wp = modelMatrix * vec4(pos + local, 1.0);
+  vN = normalize(mat3(modelMatrix) * nrm);
+  vTint = aTint;
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
 `;
 
-export const FLOOR_FRAG = /* glsl */ `
-varying vec3 vW;
-uniform vec3 uPaper, uPaperDeep, uLine, uSpeck;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+export const CUBE_FRAG = /* glsl */ `
+uniform vec3 uInk, uVerm, uCob;
+varying float vTint;
+varying vec3 vN;
 void main(){
-  vec3 col = uPaper;
-  float g = hash(floor(vW.xz * 24.0));
-  col -= g * 0.014;
-  float sp = hash(floor(vW.xz * 0.9));
-  col = mix(col, uSpeck, step(0.986, sp) * 0.5);
-  vec2 lg = abs(fract(vW.xz / 14.0) - 0.5);
-  float line = smoothstep(0.4975, 0.5, max(lg.x, lg.y));
-  col = mix(col, uLine, line * 0.06);
-  float dist = length(vW.xz);
-  col = mix(col, uPaperDeep, smoothstep(140.0, 480.0, dist));
+  vec3 base = vTint < 0.5 ? uInk : (vTint < 1.5 ? uVerm : uCob);
+  vec3 N = normalize(vN);
+  float key = max(dot(N, normalize(vec3(-0.5, 0.8, 0.6))), 0.0);
+  float fill = max(dot(N, normalize(vec3(0.7, 0.2, -0.6))), 0.0);
+  vec3 col = base * (0.5 + key * 0.6) + vec3(1.0, 0.98, 0.94) * fill * 0.14;
   gl_FragColor = vec4(col, 1.0);
 }
 `;

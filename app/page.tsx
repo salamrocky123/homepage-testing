@@ -30,7 +30,7 @@ export default function Page() {
       {/* Scroll engine (Lenis + GSAP sync) */}
       <SmoothScroll />
 
-      {/* The letterpress universe */}
+      {/* The monolith */}
       <div className="canvas-root" aria-hidden>
         <Experience />
       </div>

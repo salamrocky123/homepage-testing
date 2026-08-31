@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s — Umesh",
   },
   description:
-    "Hot Metal — a kinetic-type letterpress portfolio. One continuous pressroom: a glyph storm that sets the name, a working press, project posters printed live, type cases of skills and a final print run. Built with Next.js, React Three Fiber and custom GLSL.",
+    "Monolith — one object, eight lives. Twenty-four thousand ink cubes in a paper void that reshape themselves into a name, a working gear, four edition numerals, a mind and FIN as you scroll. Built with Next.js, React Three Fiber and custom GLSL.",
   keywords: [
     "creative developer",
     "webgl portfolio",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Umesh — MERN Architect",
-    description: "A letterpress shop made of living type. Ink on paper, in one electric red.",
+    description: "One object, eight lives. Ink cubes in a paper void, reshaping on scroll.",
   },
   robots: { index: true, follow: true },
 };

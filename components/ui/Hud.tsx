@@ -77,7 +77,7 @@ export default function Hud() {
       {/* Chapter indicator */}
       <div className="chapter-ind" aria-live="polite">
         <span ref={num} className="chapter-num">00</span>
-        <span ref={label} className="chapter-label">THE COMPOSING STICK</span>
+        <span ref={label} className="chapter-label">IT BECOMES A NAME</span>
       </div>
 
       {/* Hovered organ readout */}
@@ -86,7 +86,7 @@ export default function Hud() {
       {/* Scroll hint */}
       <div ref={hint} className="hint">
         <span className="mouse" />
-        SCROLL TO RUN THE PRESS
+        SCROLL TO RESHAPE
       </div>
     </div>
   );

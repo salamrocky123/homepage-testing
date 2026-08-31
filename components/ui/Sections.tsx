@@ -96,19 +96,19 @@ export default function Sections() {
       <section id="top" data-chapter="membrane" style={{ height: `${SECTION_VH.membrane}vh` }} aria-label="Introduction">
         <div className="sticky-wrap">
           <div className="caption caption-hero" data-caption>
-            <p className="kicker">MERN ARCHITECT — SET IN HOT METAL</p>
+            <p className="kicker">MERN ARCHITECT — ONE OBJECT, EIGHT LIVES</p>
             <h1 className="display-xl">
               <span className="stamped">UMESH</span>
             </h1>
             <p className="lede" data-kinetic>
-              A letterpress shop made of living type. Nine years of
-              engineering, set by hand — every project an edition, every
-              system a machine that still runs.
+              One object sits in an empty paper room. It never moves —
+              but it is never the same twice. Twenty-four thousand ink
+              cubes, nine years of engineering, reshaping on demand.
             </p>
             <div className="meta-row">
               <span>FULL-STACK · MERN</span>
               <span>REALTIME 3D</span>
-              <span className="pop">THE PRESS IS RUNNING</span>
+              <span className="pop">WATCH IT BECOME</span>
             </div>
             <div className="ribbon" aria-hidden>
               <span className="ribbon-inner">
@@ -127,12 +127,12 @@ export default function Sections() {
       <section id="about" data-chapter="core" style={{ height: `${SECTION_VH.core}vh` }} aria-label="About">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">01 — THE PRESS</p>
-            <h2 className="display-lg">A working press at the center.</h2>
+            <p className="kicker">LIFE 02 — THE GEAR</p>
+            <h2 className="display-lg">It becomes the machine it runs on.</h2>
             <p className="lede" data-kinetic>
-              Node.js is the motor; Express is the crank. Around them,
-              nine years of engineering locked into one chase — every
-              sort set, every line justified.
+              Node.js is the motor; Express is the crank. The monolith
+              locks into a working gear — nine years of engineering cut
+              into teeth, spokes and a hub that still turns true.
             </p>
             <p className="lede dim" data-kinetic>
               I build systems that hold under pressure: APIs with torque,
@@ -158,7 +158,7 @@ export default function Sections() {
         >
           <div className="sticky-wrap">
             <div className="caption" data-caption>
-              <p className="kicker">EDITION {p.index} / 04</p>
+              <p className="kicker">IT BECOMES {p.index}</p>
               <h2 className="display-lg">{p.title.toUpperCase()}</h2>
               <p className="tagline serif-i">{p.tagline}</p>
               <p className="lede dim">{p.summary}</p>
@@ -179,8 +179,8 @@ export default function Sections() {
       <section id="skills" data-chapter="nervous" style={{ height: `${SECTION_VH.nervous}vh` }} aria-label="Skills">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">06 — THE TYPE CASES</p>
-            <h2 className="display-lg">Every technology is a drawer of type.</h2>
+            <p className="kicker">LIFE 07 — THE MIND</p>
+            <h2 className="display-lg">It becomes the mind behind it.</h2>
             <div className="vessel-grid">
               {VESSELS.map((v) => (
                 <div key={v.name} className="vessel-item">
@@ -204,8 +204,8 @@ export default function Sections() {
       <section id="contact" data-chapter="signal" style={{ height: `${SECTION_VH.signal}vh` }} aria-label="Contact">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">07 — THE PRINT RUN</p>
-            <h2 className="display-lg">Send something wonderful.</h2>
+            <p className="kicker">LIFE 08 — FIN.</p>
+            <h2 className="display-lg">It becomes your next hire.</h2>
             <div className="cta-row">
               <button className="cta" onClick={copyEmail}>
                 {copied ? "COPIED ✓" : EMAIL}
@@ -222,7 +222,7 @@ export default function Sections() {
               ))}
             </div>
             <p className="micro">
-              © 2025 UMESH — SET IN HOT METAL WITH NODES &amp; INK
+              © 2025 UMESH — ONE OBJECT, EIGHT LIVES, ZERO TEMPLATES
             </p>
           </div>
         </div>

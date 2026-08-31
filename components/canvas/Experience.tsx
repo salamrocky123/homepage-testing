@@ -5,7 +5,6 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import {
   ChromaticAberration,
-  DepthOfField,
   EffectComposer,
   Noise,
 } from "@react-three/postprocessing";
@@ -16,15 +15,10 @@ import {
   Vector2,
 } from "three";
 import CameraRig from "./CameraRig";
-import Membrane from "./scenes/Membrane";
-import Core from "./scenes/Core";
-import Organs from "./scenes/Organs";
-import NervousSignal from "./scenes/NervousSignal";
-import { GlyphField, PaperFloor, Roller } from "./scenes/stage";
-import { COUNTS, TIER, frame, useStore } from "@/lib/store";
+import Monolith from "./scenes/Monolith";
+import { TIER, frame, useStore } from "@/lib/store";
 
-/* Post-processing restrained for a flat print look: paper grain only,
- * velocity-scaled prismatic fringe, gentle DOF. No bloom, no vignette. */
+/* Flat-print post: paper grain + velocity prismatic fringe. Nothing else. */
 function Effects() {
   const reduced = useStore((s) => s.reducedMotion);
   const caOffset = useMemo(() => new Vector2(0.00035, 0.00025), []);
@@ -44,8 +38,13 @@ function Effects() {
 
   return (
     <EffectComposer multisampling={0} frameBufferType={HalfFloatType}>
-      {!reduced && <DepthOfField target={frame.target} focalLength={0.055} bokehScale={2} />}
-      {!reduced && <ChromaticAberration offset={caOffset} radialModulation modulationOffset={0.4} />}
+      {!reduced && (
+        <ChromaticAberration
+          offset={caOffset}
+          radialModulation
+          modulationOffset={0.4}
+        />
+      )}
       <Noise opacity={0.045} />
     </EffectComposer>
   );
@@ -64,7 +63,7 @@ export default function Experience() {
         stencil: false,
         powerPreference: "high-performance",
       }}
-      camera={{ fov: 44, near: 0.1, far: 1200, position: [0, 8, 26] }}
+      camera={{ fov: 44, near: 0.1, far: 400, position: [0, 8, 26] }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.0;
@@ -75,22 +74,12 @@ export default function Experience() {
         onIncline={() => setDpr((d) => Math.min(maxDpr, +(d + 0.25).toFixed(2)))}
       >
         <Suspense fallback={null}>
-          {/* The paper void */}
+          {/* The paper void — the camera never leaves this room */}
           <color attach="background" args={["#FAF7F0"]} />
-          <fogExp2 attach="fog" args={["#FAF7F0", 0.0038]} />
-          <ambientLight intensity={0.95} color="#FFFDF8" />
-          <directionalLight position={[-30, 50, -30]} intensity={1.1} color="#FFFDF8" />
-          <directionalLight position={[30, 25, 40]} intensity={0.35} color="#F2F6FF" />
-
-          <PaperFloor />
-          <Roller />
-          <GlyphField count={COUNTS[TIER].glyphs} />
+          <fogExp2 attach="fog" args={["#FAF7F0", 0.006]} />
 
           <CameraRig />
-          <Membrane />
-          <Core />
-          <Organs />
-          <NervousSignal />
+          <Monolith />
           <Effects />
         </Suspense>
       </PerformanceMonitor>

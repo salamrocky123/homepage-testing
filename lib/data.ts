@@ -52,14 +52,14 @@ function deriveRanges(): Record<string, [number, number]> {
 export const DEFAULT_RANGES = deriveRanges();
 
 export const CHAPTER_META: Record<string, { n: string; label: string }> = {
-  membrane: { n: "00", label: "THE COMPOSING STICK" },
-  core: { n: "01", label: "THE PRESS" },
-  o1: { n: "02", label: "EDITION 01" },
-  o2: { n: "03", label: "EDITION 02" },
-  o3: { n: "04", label: "EDITION 03" },
-  o4: { n: "05", label: "EDITION 04" },
-  nervous: { n: "06", label: "THE TYPE CASES" },
-  signal: { n: "07", label: "THE PRINT RUN" },
+  membrane: { n: "01", label: "IT BECOMES A NAME" },
+  core: { n: "02", label: "IT BECOMES A GEAR" },
+  o1: { n: "03", label: "IT BECOMES 01" },
+  o2: { n: "04", label: "IT BECOMES 02" },
+  o3: { n: "05", label: "IT BECOMES 03" },
+  o4: { n: "06", label: "IT BECOMES 04" },
+  nervous: { n: "07", label: "IT BECOMES A MIND" },
+  signal: { n: "08", label: "IT BECOMES FIN." },
 };
 
 /** The name bounced as balloon blocks above the open toybox. */

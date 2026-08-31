@@ -30,16 +30,13 @@ export const TIER = detectTier();
 /** Adaptive particle/instance budgets per tier. */
 export const COUNTS = {
   high: {
-    glyphs: 90000,
-    spray: 260,
+    cubes: 24000,
   },
   medium: {
-    glyphs: 60000,
-    spray: 180,
+    cubes: 16000,
   },
   low: {
-    glyphs: 25000,
-    spray: 110,
+    cubes: 9000,
   },
 } as const;
 
