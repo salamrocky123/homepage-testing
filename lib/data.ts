@@ -52,14 +52,14 @@ function deriveRanges(): Record<string, [number, number]> {
 export const DEFAULT_RANGES = deriveRanges();
 
 export const CHAPTER_META: Record<string, { n: string; label: string }> = {
-  membrane: { n: "00", label: "THE TOYBOX LID" },
-  core: { n: "01", label: "THE GUMBALL HUB" },
-  o1: { n: "02", label: "BLOCK LIBRARY" },
-  o2: { n: "03", label: "THE BALL PIT" },
-  o3: { n: "04", label: "SLIDE WORLD" },
-  o4: { n: "05", label: "GREENHOUSE PLAYSET" },
-  nervous: { n: "06", label: "CIRCUIT TRAIN SET" },
-  signal: { n: "07", label: "LAUNCH PAD" },
+  membrane: { n: "00", label: "THE COMPOSING STICK" },
+  core: { n: "01", label: "THE PRESS" },
+  o1: { n: "02", label: "EDITION 01" },
+  o2: { n: "03", label: "EDITION 02" },
+  o3: { n: "04", label: "EDITION 03" },
+  o4: { n: "05", label: "EDITION 04" },
+  nervous: { n: "06", label: "THE TYPE CASES" },
+  signal: { n: "07", label: "THE PRINT RUN" },
 };
 
 /** The name bounced as balloon blocks above the open toybox. */
@@ -107,8 +107,8 @@ export const PROJECTS: Project[] = [
       { label: "LIVE ARCHIVE", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#4D96FF",
-    gradient: "linear-gradient(135deg,#EAF4FF 0%,#CFE6FF 50%,#FFF7EC 100%)",
+    accent: "#FF3D00",
+    gradient: "linear-gradient(135deg,#FAF7F0 0%,#FFE3D9 55%,#FAF7F0 100%)",
   },
   {
     id: "o2",
@@ -134,8 +134,8 @@ export const PROJECTS: Project[] = [
       { label: "ENTER THE STORM", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#C77DFF",
-    gradient: "linear-gradient(135deg,#F6EFFF 0%,#E7D4FF 50%,#FFF7EC 100%)",
+    accent: "#1D4ED8",
+    gradient: "linear-gradient(135deg,#FAF7F0 0%,#DCE7FF 55%,#FAF7F0 100%)",
   },
   {
     id: "o3",
@@ -161,8 +161,8 @@ export const PROJECTS: Project[] = [
       { label: "FOLLOW THE RIVER", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#6BCB77",
-    gradient: "linear-gradient(135deg,#EAFBF0 0%,#CFF3DD 50%,#FFF7EC 100%)",
+    accent: "#0D7A5F",
+    gradient: "linear-gradient(135deg,#FAF7F0 0%,#D7EEE6 55%,#FAF7F0 100%)",
   },
   {
     id: "o4",
@@ -188,30 +188,30 @@ export const PROJECTS: Project[] = [
       { label: "WALK THE GARDEN", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#FFD93D",
-    gradient: "linear-gradient(135deg,#FFF9E3 0%,#FFEFB8 50%,#FFF7EC 100%)",
+    accent: "#B45309",
+    gradient: "linear-gradient(135deg,#FAF7F0 0%,#F3E3CC 55%,#FAF7F0 100%)",
   },
 ];
 
-/** Nervous-system vessels — technologies as cars on the circuit train. */
+/** Type cases — every technology is a drawer of hot metal type. */
 export const VESSELS: {
   name: string;
   color: string;
   desc: string;
   group: "CORE" | "SURFACE";
 }[] = [
-  { name: "MongoDB", color: "#4D96FF", desc: "the block-stacked freight cars", group: "CORE" },
-  { name: "Express", color: "#6BCB77", desc: "the fast switchyard engine", group: "CORE" },
-  { name: "React", color: "#C77DFF", desc: "branching brick arches", group: "CORE" },
-  { name: "Node.js", color: "#FF6B6B", desc: "the warm high-pressure locomotive", group: "CORE" },
-  { name: "TypeScript", color: "#2B1B3D", desc: "track-gauge-hardened pathways", group: "CORE" },
-  { name: "GraphQL", color: "#FFB482", desc: "single-root branch lines", group: "CORE" },
-  { name: "Redis", color: "#FFD93D", desc: "blazing short-term sparks", group: "SURFACE" },
-  { name: "Kafka", color: "#FF8F5C", desc: "persistent event wagons", group: "SURFACE" },
-  { name: "Three.js", color: "#3ECFB2", desc: "the spatial reasoning caboose", group: "SURFACE" },
-  { name: "GLSL", color: "#8FD3FF", desc: "pure playful language", group: "SURFACE" },
-  { name: "Docker", color: "#9BB0FF", desc: "containment toyboxes", group: "SURFACE" },
-  { name: "AWS", color: "#7ED98F", desc: "distributed dandelions", group: "SURFACE" },
+  { name: "MongoDB", color: "#1D4ED8", desc: "the 12-point data cabinets", group: "CORE" },
+  { name: "Express", color: "#0D7A5F", desc: "the fast jobbing case", group: "CORE" },
+  { name: "React", color: "#7C3AED", desc: "branching ligature sorts", group: "CORE" },
+  { name: "Node.js", color: "#FF3D00", desc: "the driving engine sort", group: "CORE" },
+  { name: "TypeScript", color: "#141414", desc: "gauge-true body type", group: "CORE" },
+  { name: "GraphQL", color: "#B45309", desc: "single-root query trees", group: "CORE" },
+  { name: "Redis", color: "#DC2626", desc: "blazing display capitals", group: "SURFACE" },
+  { name: "Kafka", color: "#0F766E", desc: "persistent event columns", group: "SURFACE" },
+  { name: "Three.js", color: "#65A30D", desc: "the spatial reasoning fount", group: "SURFACE" },
+  { name: "GLSL", color: "#DB2777", desc: "pure composed light", group: "SURFACE" },
+  { name: "Docker", color: "#0EA5E9", desc: "locked-in chase frames", group: "SURFACE" },
+  { name: "AWS", color: "#D97706", desc: "distributed foundry rows", group: "SURFACE" },
 ];
 
 export const EMAIL = "hello@umesh.build";

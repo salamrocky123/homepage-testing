@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Anton, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const display = Baloo_2({
+const display = Anton({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s — Umesh",
   },
   description:
-    "Memphis Reborn — a bright, tactile toy-universe portfolio. One continuous daylight soundstage: a toybox lid, a gumball hub, four project playsets, a circuit train and a rocket launch pad. Built with Next.js, React Three Fiber and custom GLSL.",
+    "Hot Metal — a kinetic-type letterpress portfolio. One continuous pressroom: a glyph storm that sets the name, a working press, project posters printed live, type cases of skills and a final print run. Built with Next.js, React Three Fiber and custom GLSL.",
   keywords: [
     "creative developer",
     "webgl portfolio",
@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     "react three fiber",
     "GLSL",
     "creative coding",
+    "kinetic typography",
   ],
   authors: [{ name: "Umesh" }],
   openGraph: {
@@ -43,19 +44,19 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Umesh",
     title: "Umesh — MERN Architect",
-    description: "A bright, tactile toy-universe scroll through a developer's work.",
+    description: "A letterpress shop made of living type. Ink on paper, in one electric red.",
     images: [{ url: "/og.jpg", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Umesh — MERN Architect",
-    description: "A bright, tactile toy-universe scroll through a developer's work.",
+    description: "A letterpress shop made of living type. Ink on paper, in one electric red.",
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF7EC",
+  themeColor: "#FAF7F0",
   width: "device-width",
   initialScale: 1,
 };
@@ -70,3 +71,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

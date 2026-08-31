@@ -59,10 +59,10 @@ export default function Hud() {
           U<span>©25</span>
         </button>
         <nav aria-label="Chapters">
-          <button onClick={() => go("#about")}>THE HUB</button>
-          <button onClick={() => go("#work")}>TOYBOX</button>
-          <button onClick={() => go("#skills")}>TRAINS</button>
-          <button onClick={() => go("#contact")}>LAUNCH PAD</button>
+          <button onClick={() => go("#about")}>THE PRESS</button>
+          <button onClick={() => go("#work")}>EDITIONS</button>
+          <button onClick={() => go("#skills")}>TYPE CASES</button>
+          <button onClick={() => go("#contact")}>PRINT RUN</button>
         </nav>
       </header>
 
@@ -77,7 +77,7 @@ export default function Hud() {
       {/* Chapter indicator */}
       <div className="chapter-ind" aria-live="polite">
         <span ref={num} className="chapter-num">00</span>
-        <span ref={label} className="chapter-label">THE TOYBOX LID</span>
+        <span ref={label} className="chapter-label">THE COMPOSING STICK</span>
       </div>
 
       {/* Hovered organ readout */}
@@ -86,7 +86,7 @@ export default function Hud() {
       {/* Scroll hint */}
       <div ref={hint} className="hint">
         <span className="mouse" />
-        SCROLL TO OPEN THE TOYBOX
+        SCROLL TO RUN THE PRESS
       </div>
     </div>
   );

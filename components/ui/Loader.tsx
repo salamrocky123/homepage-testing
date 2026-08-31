@@ -5,16 +5,16 @@ import { useProgress } from "@react-three/drei";
 import { useStore } from "@/lib/store";
 
 /**
- * The loading sequence is not a spinner — it is a JACK-IN-THE-BOX
- * being wound up. The crank turns as assets load; at 100 the lid pops
- * open and a star springs out, then the whole loader bounces away.
+ * The loading sequence is not a spinner — it is MELTING THE LEAD.
+ * A crucible tilts and pours molten metal into a letter mold; when
+ * the cast letter appears, the press is ready and the loader lifts.
  */
 const PHASES = [
-  "WINDING THE CRANK",
-  "SPRINGS COILING",
-  "THE LID CREAKS…",
-  "POP! HELLO",
-  "OPEN THE TOYBOX",
+  "MELTING THE LEAD",
+  "CASTING THE TYPE",
+  "INKING THE ROLLERS",
+  "LOCKING THE CHASE",
+  "RUN THE PRESS",
 ];
 
 export default function Loader() {
@@ -33,7 +33,7 @@ export default function Loader() {
     let raf = 0;
     const tick = () => {
       const elapsed = performance.now() - startRef.current;
-      // Artificial minimum time for the wind-up pacing (~2.6s to 100).
+      // Artificial minimum time for the pour pacing (~2.6s to 100).
       const cap = Math.min(100, (elapsed / 2600) * 100);
       const target = nothingToLoad ? cap : Math.min(progress, cap);
       dispRef.current += (target - dispRef.current) * 0.09;
@@ -47,7 +47,7 @@ export default function Loader() {
       ) {
         setDone(true);
         useStore.getState().setEntered(); // unlocks Lenis scrolling
-        setTimeout(() => setGone(true), 1200);
+        setTimeout(() => setGone(true), 1000);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -60,25 +60,23 @@ export default function Loader() {
 
   const phase =
     PHASES[Math.min(PHASES.length - 1, Math.floor((disp / 100) * PHASES.length))];
-  const wound = disp / 100;
-  const open = disp > 92 ? 1 : 0;
+  const pour = disp / 100;
 
   return (
     <div className={`loader${done ? " done" : ""}`} aria-hidden={done}>
-      {/* Jack-in-the-box scene */}
+      {/* Lead-pour scene */}
       <div
         className="loader-scene"
-        style={{ "--wound": wound, "--open": open } as React.CSSProperties}
+        style={{ "--pour": pour } as React.CSSProperties}
       >
-        <div className="jib-lid" />
-        <div className="jib-star" aria-hidden>
-          ⭐
+        <div className="crucible" />
+        <div className="lead-stream" />
+        <div className="mold">
+          <span className="cast-letter">U</span>
         </div>
-        <div className="jib-box" />
-        <div className="crank" />
       </div>
 
-      <div className="loader-word">UMESH — MEMPHIS REBORN</div>
+      <div className="loader-word">UMESH — HOT METAL</div>
       <div className="loader-inner">
         <div className="loader-num">
           {String(Math.floor(disp)).padStart(3, "0")}
@@ -91,7 +89,7 @@ export default function Loader() {
           />
         </div>
       </div>
-      <div className="loader-foot">WINDING UP THE TOYBOX · BEST FULLSCREEN</div>
+      <div className="loader-foot">SETTING THE TYPE · BEST FULLSCREEN</div>
     </div>
   );
 }

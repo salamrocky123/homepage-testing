@@ -30,68 +30,47 @@ export const TIER = detectTier();
 /** Adaptive particle/instance budgets per tier. */
 export const COUNTS = {
   high: {
-    sprinkles: 3000,
-    gumballs: 150,
-    blocks: 210,
-    balls: 900,
-    plants: 130,
-    puffs: 26,
-    clouds: 44,
-    sleepers: 64,
+    glyphs: 90000,
+    spray: 260,
   },
   medium: {
-    sprinkles: 1900,
-    gumballs: 110,
-    blocks: 150,
-    balls: 620,
-    plants: 96,
-    puffs: 18,
-    clouds: 30,
-    sleepers: 64,
+    glyphs: 60000,
+    spray: 180,
   },
   low: {
-    sprinkles: 900,
-    gumballs: 70,
-    blocks: 100,
-    balls: 380,
-    plants: 60,
-    puffs: 12,
-    clouds: 18,
-    sleepers: 64,
+    glyphs: 25000,
+    spray: 110,
   },
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* MEMPHIS REBORN palette — the visual identity, non-negotiable.        */
-/* Bright daylight soundstage: cream set, candy props, ink outlines.    */
+/* HOT METAL palette — the visual identity, non-negotiable.            */
+/* Paper, ink and metal: a letterpress shop in full daylight.          */
 /* ------------------------------------------------------------------ */
 export const PALETTE = {
-  bg: "#FFF7EC",
-  panel: "#FFFDF7",
-  ink: "#2B1B3D",
-  coral: "#FF6B6B",
-  sun: "#FFD93D",
-  mint: "#6BCB77",
-  sky: "#4D96FF",
-  lilac: "#C77DFF",
-  peach: "#FFB482",
+  paper: "#FAF7F0",
+  paperDeep: "#F1EBDD",
+  ink: "#141414",
+  vermilion: "#FF3D00",
+  cobalt: "#1D4ED8",
+  forest: "#0D7A5F",
+  goldenrod: "#B45309",
   white: "#FFFFFF",
 } as const;
 
-/** The six candy colors every toy is painted from. */
-export const CANDY = [
-  PALETTE.coral,
-  PALETTE.sun,
-  PALETTE.mint,
-  PALETTE.sky,
-  PALETTE.lilac,
-  PALETTE.peach,
+/** Print-register inks — every stamp and edition draws from these. */
+export const INKS = [
+  PALETTE.vermilion,
+  PALETTE.cobalt,
+  PALETTE.forest,
+  PALETTE.goldenrod,
+  PALETTE.ink,
 ] as const;
 
 export const COL = {
   ink: new Color(PALETTE.ink),
+  paper: new Color(PALETTE.paper),
   white: new Color(PALETTE.white),
-  bg: new Color(PALETTE.bg),
 };
 
 /* ------------------------------------------------------------------ */

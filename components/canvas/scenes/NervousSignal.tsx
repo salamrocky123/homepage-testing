@@ -1,247 +1,233 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { CanvasTexture, Group, Mesh } from "three";
 import {
-  CatmullRomCurve3,
-  Group,
-  InstancedMesh,
-  Mesh,
-  Object3D,
-  Vector3,
-} from "three";
-import {
-  COUNTS,
-  PALETTE,
-  POS,
-  TIER,
-  clamp01,
-  easeInCubic,
-  localT,
-  useStore,
-} from "@/lib/store";
-import { VESSELS } from "@/lib/data";
-import { FakeShadow } from "./stage";
-
-const scratch = new Object3D();
-const tmpV = new Vector3();
-const tmpV2 = new Vector3();
-
-/** The squiggly closed circuit the toy trains run on. */
-function buildTrack(): CatmullRomCurve3 {
-  const pts: Vector3[] = [];
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    pts.push(
-      new Vector3(Math.cos(a) * 16, 1.4 + Math.sin(k * 2.1) * 0.9, Math.sin(a) * 12)
-    );
-  }
-  return new CatmullRomCurve3(pts, true, "catmullrom", 0.6);
-}
+  EMAIL,
+  PROJECTS,
+  SOCIALS,
+  VESSELS,
+} from "@/lib/data";
+import { PALETTE, POS, clamp01, easeOutBack, localT, smoothstep, useStore } from "@/lib/store";
+import { GlyphSpray, InkStamp, makeInkTexture } from "./stage";
 
 /**
- * 06 · CIRCUIT TRAIN SET + 07 · LAUNCH PAD
- * Every technology vessel is a candy train car on a squiggly track;
- * the final chapter is a rocket pad that shakes, ignites and launches
- * as the visitor reaches the contact section.
+ * 06 · THE TYPE CASES + 07 · THE PRINT RUN
+ * Technologies as wooden type-case drawers that slide open on scroll
+ * with glyphs pouring out; the finale prints the finished poster —
+ * name, trade, contact — straight up out of a slot in the floor.
  */
-export default function NervousSignal() {
-  const track = useMemo(buildTrack, []);
-  const sleepers = useRef<InstancedMesh>(null!);
-  const trainRefs = useRef<(Group | null)[]>([]);
-  const rocket = useRef<Group>(null!);
-  const flame = useRef<Mesh>(null!);
-  const puffs = useRef<InstancedMesh>(null!);
-  const sleeperCount = COUNTS[TIER].sleepers;
-  const puffCount = COUNTS[TIER].puffs;
 
-  // Static sleeper layout along the loop.
-  useLayoutEffect(() => {
-    for (let i = 0; i < sleeperCount; i++) {
-      const u = i / sleeperCount;
-      track.getPointAt(u, tmpV);
-      track.getTangentAt(u, tmpV2);
-      scratch.position.copy(tmpV);
-      scratch.position.y -= 0.42;
-      scratch.rotation.set(0, Math.atan2(tmpV2.x, tmpV2.z), 0);
-      scratch.scale.setScalar(1);
-      scratch.updateMatrix();
-      sleepers.current.setMatrixAt(i, scratch.matrix);
-    }
-    sleepers.current.instanceMatrix.needsUpdate = true;
-  }, [track, sleeperCount]);
-
-  useFrame((st) => {
-    const time = st.clock.elapsedTime;
-
-    // Trains: one candy car per technology, spaced around the loop.
-    VESSELS.forEach((v, i) => {
-      const g = trainRefs.current[i];
-      if (!g) return;
-      const u = (time * (0.016 + (i % 4) * 0.002) + i / VESSELS.length) % 1;
-      track.getPointAt(u, tmpV);
-      track.getPointAt((u + 0.02) % 1, tmpV2);
-      g.position.copy(tmpV);
-      g.position.y += 0.62 + Math.sin(time * 3 + i) * 0.06;
-      g.lookAt(tmpV2.x, g.position.y, tmpV2.z);
-    });
-
-    // Rocket choreography across the final chapter:
-    // idle -> pre-launch shake (0.3-0.55) -> ignition & liftoff (0.55-1).
-    const s = useStore.getState();
-    const t = localT(s.progress, s.ranges.signal ?? [0.88, 1]);
-    const shake = clamp01((t - 0.3) / 0.2) * (1 - clamp01((t - 0.5) / 0.08));
-    const launch = easeInCubic(clamp01((t - 0.55) / 0.45));
-    rocket.current.position.y = 1.2 + launch * 52;
-    rocket.current.position.x = Math.sin(time * 55) * 0.06 * shake;
-    rocket.current.rotation.z = Math.sin(time * 47) * 0.02 * shake;
-    const flameOn = launch > 0 && launch < 1;
-    flame.current.visible = flameOn;
-    if (flameOn) {
-      flame.current.scale.set(1, 0.9 + Math.sin(time * 32) * 0.35, 1);
-    }
-
-    // Launch smoke puffs ringing the pad.
-    for (let i = 0; i < puffCount; i++) {
-      const ph = i / puffCount;
-      const k = launch * 2.4 - ph * 0.9;
-      if (k > 0 && k < 1) {
-        const a = ph * Math.PI * 2;
-        scratch.position.set(
-          Math.cos(a) * (1.6 + k * 4),
-          0.6 + k * 2.2,
-          Math.sin(a) * (1.6 + k * 4)
-        );
-        scratch.scale.setScalar(k * (1.6 + ph));
-      } else {
-        scratch.scale.setScalar(0);
-      }
-      scratch.rotation.set(0, 0, 0);
-      scratch.updateMatrix();
-      puffs.current.setMatrixAt(i, scratch.matrix);
-    }
-    puffs.current.instanceMatrix.needsUpdate = true;
-  });
+function TypeCases() {
+  const drawers = useRef<(Group | null)[]>([]);
 
   return (
-    <>
-      {/* ============ 06 · CIRCUIT TRAIN SET ============ */}
-      <group position={POS.nervous.toArray()}>
-        <FakeShadow size={20} opacity={0.35} />
-        {/* Squiggly track */}
-        <mesh>
-          <tubeGeometry args={[track, 240, 0.34, 10, true]} />
-          <meshStandardMaterial color={PALETTE.bg} roughness={0.55} />
-        </mesh>
-        <mesh position={[0, -0.42, 0]}>
-          <tubeGeometry args={[track, 240, 0.14, 8, true]} />
-          <meshStandardMaterial color={PALETTE.ink} roughness={0.5} />
-        </mesh>
-        <instancedMesh
-          ref={sleepers}
-          args={[undefined!, undefined!, sleeperCount]}
-          frustumCulled={false}
-        >
-          <boxGeometry args={[2.2, 0.14, 0.8]} />
-          <meshStandardMaterial color={PALETTE.peach} roughness={0.6} />
-        </instancedMesh>
-        {/* One candy car per technology vessel */}
-        {VESSELS.map((v, i) => (
-          <group
-            key={v.name}
-            ref={(el) => {
-              trainRefs.current[i] = el;
-            }}
-          >
-            <mesh position={[0, 0.55, 0]}>
-              <boxGeometry args={[2, 1.3, 3.4]} />
-              <meshStandardMaterial color={v.color} roughness={0.4} />
-            </mesh>
-            <mesh position={[0, 1.45, -0.4]} rotation-x={Math.PI / 2}>
-              <cylinderGeometry args={[0.75, 0.75, 1.6, 14]} />
-              <meshStandardMaterial color={PALETTE.panel} roughness={0.45} />
-            </mesh>
-            <mesh position={[0, 1.5, 1.1]}>
-              <cylinderGeometry args={[0.16, 0.22, 0.7, 10]} />
-              <meshStandardMaterial color={PALETTE.ink} roughness={0.5} />
-            </mesh>
-            {[
-              [-0.85, 1.1],
-              [0.85, 1.1],
-              [-0.85, -1.1],
-              [0.85, -1.1],
-            ].map(([x, z], w) => (
-              <mesh key={w} position={[x, -0.15, z]} rotation-z={Math.PI / 2}>
-                <cylinderGeometry args={[0.3, 0.3, 0.22, 12]} />
-                <meshStandardMaterial color={PALETTE.ink} roughness={0.5} />
-              </mesh>
-            ))}
-          </group>
-        ))}
-      </group>
+    <group position={POS.nervous.toArray()}>
+      {/* Bench the cases sit on */}
+      <mesh position={[0, 0.4, 1.5]}>
+        <boxGeometry args={[42, 0.8, 6]} />
+        <meshStandardMaterial color={PALETTE.ink} roughness={0.4} />
+      </mesh>
 
-      {/* ============ 07 · LAUNCH PAD ============ */}
-      <group position={POS.signal.toArray()}>
-        <FakeShadow size={11} />
-        <mesh position={[0, 0.6, 0]}>
-          <cylinderGeometry args={[8, 8.6, 1.2, 36]} />
-          <meshStandardMaterial color={PALETTE.sun} roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 1.25, 0]}>
-          <cylinderGeometry args={[2.2, 2.2, 0.24, 24]} />
-          <meshStandardMaterial color={PALETTE.ink} roughness={0.5} />
-        </mesh>
-
-        <group ref={rocket} position={[0, 1.2, 0]}>
-          <mesh position={[0, 2.4, 0]}>
-            <cylinderGeometry args={[1.1, 1.2, 3.6, 24]} />
-            <meshStandardMaterial color={PALETTE.panel} roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 5, 0]}>
-            <coneGeometry args={[1.1, 1.8, 24]} />
-            <meshStandardMaterial color={PALETTE.coral} roughness={0.35} />
-          </mesh>
-          <mesh position={[0, 3.4, 1.02]} rotation-x={Math.PI / 2}>
-            <torusGeometry args={[0.42, 0.12, 10, 24]} />
-            <meshStandardMaterial color={PALETTE.sky} roughness={0.3} />
-          </mesh>
-          {[0, 1, 2].map((f) => (
-            <mesh
-              key={f}
-              position={[
-                Math.sin((f / 3) * Math.PI * 2) * 1.25,
-                0.9,
-                Math.cos((f / 3) * Math.PI * 2) * 1.25,
-              ]}
-              rotation-y={-(f / 3) * Math.PI * 2}
-            >
-              <boxGeometry args={[0.22, 1.6, 1.3]} />
-              <meshStandardMaterial color={PALETTE.ink} roughness={0.5} />
-            </mesh>
-          ))}
-          <mesh ref={flame} position={[0, -1.6, 0]} rotation-x={Math.PI} visible={false}>
-            <coneGeometry args={[0.85, 2.4, 14]} />
-            <meshStandardMaterial
-              color="#FFB347"
-              emissive="#FF8C42"
-              emissiveIntensity={2.2}
-              roughness={0.4}
+      {VESSELS.map((v, i) => {
+        const row = Math.floor(i / 6);
+        const col = i % 6;
+        const x = (col - 2.5) * 6.6;
+        const y = 2.6 + row * 3.6;
+        return (
+          <group key={v.name} position={[x, y, 0]}>
+            <Drawer
+              index={i}
+              color={v.color}
+              name={v.name}
+              onRef={(el) => {
+                drawers.current[i] = el;
+              }}
             />
-          </mesh>
-        </group>
+          </group>
+        );
+      })}
 
-        <instancedMesh
-          ref={puffs}
-          args={[undefined!, undefined!, puffCount]}
-          frustumCulled={false}
-        >
-          <sphereGeometry args={[1, 12, 10]} />
-          <meshStandardMaterial color="#F2E9DB" roughness={1} />
-        </instancedMesh>
+      <group position={[0, 0, 1]}>
+        <GlyphSpray />
       </group>
-    </>
+
+      <InkStamp
+        text="THE STACK"
+        position={[-16, 0.03, -8]}
+        size={7}
+        color={PALETTE.ink}
+        range={[0.7, 0.85]}
+        at={0.35}
+        rotation={0.07}
+      />
+    </group>
   );
 }
 
+function Drawer({
+  index,
+  color,
+  name,
+  onRef,
+}: {
+  index: number;
+  color: string;
+  name: string;
+  onRef: (el: Group | null) => void;
+}) {
+  const group = useRef<Group>(null!);
+  const nameTex = useMemo(() => makeInkTexture(name, PALETTE.ink, 512, 128), [name]);
 
+  useFrame(() => {
+    const s = useStore.getState();
+    const t = localT(s.progress, s.ranges.nervous ?? [0.7, 0.85]);
+    // Drawers slide open one after another, each with toy... with
+    // mechanical overshoot, and stay open.
+    const k = easeOutBack(clamp01((t - index * 0.035) / 0.3));
+    group.current.position.z = k * 2.6;
+  });
+
+  return (
+    <group ref={group} position={[0, 0, 0]}>
+      {/* Case body (ink) + drawer face (paper) */}
+      <mesh>
+        <boxGeometry args={[5, 2.7, 3.2]} />
+        <meshStandardMaterial color={PALETTE.ink} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0, 0.08]}>
+        <boxGeometry args={[4.6, 2.3, 3.2]} />
+        <meshStandardMaterial color={PALETTE.paper} roughness={0.7} />
+      </mesh>
+      {/* Ink well chip — the technology's color */}
+      <mesh position={[-1.6, 0.75, 1.66]}>
+        <boxGeometry args={[0.8, 0.8, 0.12]} />
+        <meshStandardMaterial color={color} roughness={0.35} />
+      </mesh>
+      {/* Name plate */}
+      <mesh position={[0.6, -0.55, 1.66]}>
+        <planeGeometry args={[3.4, 0.85]} />
+        <meshBasicMaterial map={nameTex} transparent depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* THE PRINT RUN — the finished poster prints up out of the floor.     */
+/* ------------------------------------------------------------------ */
+function buildPosterTexture(): CanvasTexture {
+  const w = 768;
+  const h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const draw = () => {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    // vermilion register bar
+    ctx.fillStyle = "#FF3D00";
+    ctx.fillRect(64, 96, w - 128, 26);
+    // giant name
+    ctx.fillStyle = "#141414";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "900 150px 'Anton', 'Arial Black', sans-serif";
+    ctx.fillText("UMESH", 64, 320);
+    // trade line
+    ctx.font = "700 44px 'Space Grotesk', 'Arial', sans-serif";
+    ctx.fillText("MERN ARCHITECT — REALTIME 3D", 64, 410);
+    // rule
+    ctx.fillStyle = "#141414";
+    ctx.fillRect(64, 470, w - 128, 6);
+    // contact block
+    ctx.font = "700 54px 'Space Grotesk', 'Arial', sans-serif";
+    ctx.fillText(EMAIL, 64, 580);
+    ctx.font = "500 36px 'JetBrains Mono', 'Courier New', monospace";
+    SOCIALS.forEach((s, i) => {
+      ctx.fillText(`${s.label}  →`, 64, 680 + i * 58);
+    });
+    // edition footer
+    ctx.fillStyle = "#FF3D00";
+    ctx.font = "900 40px 'Anton', 'Arial Black', sans-serif";
+    ctx.fillText(`FIN. — ${PROJECTS.length} EDITIONS`, 64, h - 80);
+  };
+  draw();
+  const tex = new CanvasTexture(canvas);
+  tex.anisotropy = 4;
+  // Redraw once web fonts land so the poster uses the real faces.
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      draw();
+      tex.needsUpdate = true;
+    });
+  }
+  return tex;
+}
+
+function PrintRun() {
+  const poster = useRef<Mesh>(null!);
+
+  const posterTex = useMemo(() => buildPosterTexture(), []);
+
+  useFrame(() => {
+    const s = useStore.getState();
+    const t = localT(s.progress, s.ranges.signal ?? [0.88, 1]);
+    // The poster prints upward out of the slot: position anchored at bottom.
+    const print = smoothstep(0.05, 0.7, t);
+    poster.current.visible = print > 0.002;
+    poster.current.scale.y = Math.max(0.002, print);
+    poster.current.position.y = 1.8 + 9.5 * print;
+  });
+
+  return (
+    <group position={POS.signal.toArray()}>
+      {/* The printing slot */}
+      <mesh position={[0, 1.1, 0]}>
+        <boxGeometry args={[17, 1.2, 1.6]} />
+        <meshStandardMaterial color={PALETTE.ink} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 1.1, 0.85]}>
+        <boxGeometry args={[15.6, 0.5, 0.2]} />
+        <meshStandardMaterial color={PALETTE.vermilion} roughness={0.4} />
+      </mesh>
+
+      {/* The poster, revealed top-down as it "prints" */}
+      <mesh ref={poster} position={[0, 1.8, 0]} visible={false}>
+        <planeGeometry args={[14, 19]} />
+        <meshBasicMaterial map={posterTex} toneMapped={false} />
+      </mesh>
+
+      <InkStamp
+        text="THANK YOU"
+        position={[-13, 0.03, -9]}
+        size={7}
+        color={PALETTE.ink}
+        range={[0.88, 1]}
+        at={0.5}
+        rotation={-0.06}
+      />
+      <InkStamp
+        text="FIN."
+        position={[13, 0.03, -6]}
+        size={5}
+        color={PALETTE.vermilion}
+        range={[0.88, 1]}
+        at={0.78}
+        rotation={0.1}
+      />
+    </group>
+  );
+}
+
+export default function NervousSignal() {
+  return (
+    <>
+      <TypeCases />
+      <PrintRun />
+    </>
+  );
+}
 

@@ -17,6 +17,24 @@ export default function Sections() {
   const root = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
+  // Kinetic variable type: body weight answers scroll velocity.
+  useEffect(() => {
+    const reduced = useStore.getState().reducedMotion;
+    if (reduced) return;
+    let w = 400;
+    const tick = () => {
+      const v = Math.min(Math.abs(useStore.getState().velocity) * 0.9, 300);
+      w += (400 + v - w) * 0.12;
+      root.current
+        ?.querySelectorAll<HTMLElement>("[data-kinetic]")
+        .forEach((el) => {
+          el.style.fontVariationSettings = `"wght" ${Math.round(w)}`;
+        });
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, []);
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
@@ -78,21 +96,28 @@ export default function Sections() {
       <section id="top" data-chapter="membrane" style={{ height: `${SECTION_VH.membrane}vh` }} aria-label="Introduction">
         <div className="sticky-wrap">
           <div className="caption caption-hero" data-caption>
-            <p className="kicker">MERN ARCHITECT — WELCOME TO THE TOYBOX</p>
+            <p className="kicker">MERN ARCHITECT — SET IN HOT METAL</p>
             <h1 className="display-xl">
-              PLAY
-              <br />
-              <span className="hollow">SERIOUS</span>
+              <span className="stamped">UMESH</span>
             </h1>
-            <p className="lede">
-              You just climbed into Umesh&apos;s toybox — a bright little
-              universe where every project is a toy I engineered to survive
-              playtime. Open the lid and look around.
+            <p className="lede" data-kinetic>
+              A letterpress shop made of living type. Nine years of
+              engineering, set by hand — every project an edition, every
+              system a machine that still runs.
             </p>
             <div className="meta-row">
               <span>FULL-STACK · MERN</span>
               <span>REALTIME 3D</span>
-              <span className="pop">THE BOX IS OPEN</span>
+              <span className="pop">THE PRESS IS RUNNING</span>
+            </div>
+            <div className="ribbon" aria-hidden>
+              <span className="ribbon-inner">
+                {Array(4)
+                  .fill(
+                    "MERN · REALTIME 3D · CREATIVE DEVELOPER · NODE · REACT · INK ON PAPER · "
+                  )
+                  .join("")}
+              </span>
             </div>
           </div>
         </div>
@@ -102,16 +127,16 @@ export default function Sections() {
       <section id="about" data-chapter="core" style={{ height: `${SECTION_VH.core}vh` }} aria-label="About">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">01 — THE GUMBALL HUB</p>
-            <h2 className="display-lg">A gumball machine runs the show.</h2>
-            <p className="lede">
+            <p className="kicker">01 — THE PRESS</p>
+            <h2 className="display-lg">A working press at the center.</h2>
+            <p className="lede" data-kinetic>
               Node.js is the motor; Express is the crank. Around them,
-              nine years of engineering orbit like gumballs in a glass dome —
-              every one earned, every one still spinning.
+              nine years of engineering locked into one chase — every
+              sort set, every line justified.
             </p>
-            <p className="lede dim">
-              I build systems that feel like toys: APIs with springs,
-              interfaces with bounce, data you can pick up and shake.
+            <p className="lede dim" data-kinetic>
+              I build systems that hold under pressure: APIs with torque,
+              interfaces with register, data you can print and hold.
             </p>
             <div className="stat-row">
               <div><b>09</b><span>YEARS OF CRAFT</span></div>
@@ -129,11 +154,11 @@ export default function Sections() {
           id={i === 0 ? "work" : undefined}
           data-chapter={p.id}
           style={{ height: `${SECTION_VH[p.id]}vh` }}
-          aria-label={`Playset ${p.title}`}
+          aria-label={`Edition ${p.title}`}
         >
           <div className="sticky-wrap">
             <div className="caption" data-caption>
-              <p className="kicker">TOY {p.index} / 04</p>
+              <p className="kicker">EDITION {p.index} / 04</p>
               <h2 className="display-lg">{p.title.toUpperCase()}</h2>
               <p className="tagline serif-i">{p.tagline}</p>
               <p className="lede dim">{p.summary}</p>
@@ -154,8 +179,8 @@ export default function Sections() {
       <section id="skills" data-chapter="nervous" style={{ height: `${SECTION_VH.nervous}vh` }} aria-label="Skills">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">06 — CIRCUIT TRAIN SET</p>
-            <h2 className="display-lg">Every technology gets a train.</h2>
+            <p className="kicker">06 — THE TYPE CASES</p>
+            <h2 className="display-lg">Every technology is a drawer of type.</h2>
             <div className="vessel-grid">
               {VESSELS.map((v) => (
                 <div key={v.name} className="vessel-item">
@@ -170,7 +195,7 @@ export default function Sections() {
                 </div>
               ))}
             </div>
-            <p className="lede dim">…and whatever the playset demands next.</p>
+            <p className="lede dim">…and whatever the job demands next.</p>
           </div>
         </div>
       </section>
@@ -179,7 +204,7 @@ export default function Sections() {
       <section id="contact" data-chapter="signal" style={{ height: `${SECTION_VH.signal}vh` }} aria-label="Contact">
         <div className="sticky-wrap">
           <div className="caption" data-caption>
-            <p className="kicker">07 — LAUNCH PAD</p>
+            <p className="kicker">07 — THE PRINT RUN</p>
             <h2 className="display-lg">Send something wonderful.</h2>
             <div className="cta-row">
               <button className="cta" onClick={copyEmail}>
@@ -197,7 +222,7 @@ export default function Sections() {
               ))}
             </div>
             <p className="micro">
-              © 2025 UMESH — BUILT WITH NODES, CONFETTI &amp; PLAYTIME
+              © 2025 UMESH — SET IN HOT METAL WITH NODES &amp; INK
             </p>
           </div>
         </div>
