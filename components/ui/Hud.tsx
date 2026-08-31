@@ -24,8 +24,9 @@ export default function Hud() {
       if (hint.current) {
         hint.current.style.opacity = String(Math.max(0, 1 - st.progress * 30));
       }
-      let id = "signal";
-      for (const [k, r] of Object.entries(st.ranges)) {
+      let id = "contact";
+      const ranges = DEFAULT_RANGES;
+      for (const [k, r] of Object.entries(ranges)) {
         if (st.progress >= r[0] && st.progress < r[1]) {
           id = k;
           break;

@@ -1,12 +1,6 @@
 import { create } from "zustand";
 import { Color, Vector3 } from "three";
-import { DEFAULT_RANGES } from "./data";
 
-/* ------------------------------------------------------------------ */
-/* Device capability detection — runs once at module load on the client.
- * SSR always reports "medium", which is fine: only <Canvas> children
- * consume TIER/COUNTS, and they never render on the server.           */
-/* ------------------------------------------------------------------ */
 export type Tier = "high" | "medium" | "low";
 
 export function detectTier(): Tier {
@@ -27,83 +21,44 @@ export const REDUCED =
 
 export const TIER = detectTier();
 
-/** Adaptive particle/instance budgets per tier. */
 export const COUNTS = {
-  high: {
-    cubes: 24000,
-  },
-  medium: {
-    cubes: 16000,
-  },
-  low: {
-    cubes: 9000,
-  },
+  high: { cubes: 24000 },
+  medium: { cubes: 16000 },
+  low: { cubes: 9000 },
 } as const;
 
-/* ------------------------------------------------------------------ */
-/* HOT METAL palette — the visual identity, non-negotiable.            */
-/* Paper, ink and metal: a letterpress shop in full daylight.          */
-/* ------------------------------------------------------------------ */
+/* THE PRISM palette — glass, light, paper, brass */
 export const PALETTE = {
-  paper: "#FAF7F0",
-  paperDeep: "#F1EBDD",
-  ink: "#141414",
-  vermilion: "#FF3D00",
-  cobalt: "#1D4ED8",
-  forest: "#0D7A5F",
-  goldenrod: "#B45309",
+  bg: "#FAFAF7",
+  ink: "#1A1A1A",
+  accent: "#C8A96B",
+  secondary: "#8B7355",
+  muted: "#A8A29E",
   white: "#FFFFFF",
+  glass: "#E8E4DC",
 } as const;
-
-/** Print-register inks — every stamp and edition draws from these. */
-export const INKS = [
-  PALETTE.vermilion,
-  PALETTE.cobalt,
-  PALETTE.forest,
-  PALETTE.goldenrod,
-  PALETTE.ink,
-] as const;
 
 export const COL = {
   ink: new Color(PALETTE.ink),
-  paper: new Color(PALETTE.paper),
+  bg: new Color(PALETTE.bg),
   white: new Color(PALETTE.white),
+  accent: new Color(PALETTE.accent),
 };
 
-/* ------------------------------------------------------------------ */
-/* World layout — every chapter's anchor point in scene space.
- * The camera rides a toy dolly-track through a daylight soundstage:
- * toybox lid -> gumball hub -> four playsets -> circuit train ->
- * rocket launch pad. Ground level is y = 0.                            */
-/* ------------------------------------------------------------------ */
-export const POS = {
-  membrane: new Vector3(0, 0, 0), // the toybox sits at origin
-  core: new Vector3(0, 4, -95), // gumball hub
-  o1: new Vector3(-26, 0, -185), // Block Library
-  o2: new Vector3(26, 0, -255), // The Ball Pit
-  o3: new Vector3(-12, 4, -330), // Slide World (raised)
-  o4: new Vector3(14, 0, -405), // Greenhouse Playset
-  nervous: new Vector3(0, 0, -495), // Circuit Train loop
-  signal: new Vector3(0, 0, -585), // Launch Pad
-};
+/* The prism sits at the origin. Camera is fixed. */
+export const PRISM_POS = new Vector3(0, 0, 0);
 
-/** Mutable per-frame bridge shared across components (zero re-renders).
- * frame.target is written by CameraRig each frame and read by DepthOfField. */
 export const frame = { target: new Vector3() };
 
-/* ------------------------------------------------------------------ */
-/* Store                                                                */
-/* ------------------------------------------------------------------ */
 interface State {
   tier: Tier;
   reducedMotion: boolean;
-  progress: number; // whole-page scroll progress 0..1 (drives everything)
-  velocity: number; // lenis velocity -> FOV kick + confetti turbulence
-  entered: boolean; // wind-up finished, scroll unlocked
-  ranges: Record<string, [number, number]>; // measured chapter ranges
-  hovered: string | null; // hovered project id
-  active: string | null; // open case-study id
-  origin: { x: number; y: number }; // click origin -> overlay clip-path
+  progress: number;
+  velocity: number;
+  entered: boolean;
+  hovered: string | null;
+  active: string | null;
+  origin: { x: number; y: number };
 
   openProject: (id: string, x: number, y: number) => void;
   closeProject: () => void;
@@ -117,7 +72,6 @@ export const useStore = create<State>()((set, get) => ({
   progress: 0,
   velocity: 0,
   entered: false,
-  ranges: DEFAULT_RANGES,
   hovered: null,
   active: null,
   origin: { x: 0, y: 0 },
@@ -130,23 +84,19 @@ export const useStore = create<State>()((set, get) => ({
   setEntered: () => set({ entered: true }),
 }));
 
-/* ------------------------------------------------------------------ */
-/* Math helpers                                                         */
-/* ------------------------------------------------------------------ */
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export function smoothstep(e0: number, e1: number, x: number) {
   const t = clamp01((x - e0) / (e1 - e0 || 1e-5));
   return t * t * (3 - 2 * t);
 }
-/** Local progress of global `p` inside chapter range r (0..1). */
 export const localT = (p: number, r: [number, number]) =>
   clamp01((p - r[0]) / (r[1] - r[0] || 1e-5));
-/** Toy-land overshoot easing — everything arrives with a bounce. */
-export function easeOutBack(t: number) {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
+export function easeOutQuint(t: number) {
   const u = clamp01(t) - 1;
-  return 1 + c3 * u * u * u + c1 * u * u;
+  return 1 + u * u * u * u * u;
 }
-export const easeInCubic = (t: number) => clamp01(t) * clamp01(t) * clamp01(t);
+export function easeInOutCubic(t: number) {
+  const u = clamp01(t);
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+}

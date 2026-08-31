@@ -1,44 +1,42 @@
 /**
- * LUMINOUS DARKNESS — single source of truth for the narrative structure.
- * SECTION_VH drives BOTH the DOM layout (section heights in vh) and the
- * default RANGES fallback, so the 3D choreography can never drift out of
- * sync with the copy.
+ * THE PRISM — single source of truth.
+ * A single glass prism rotates as you scroll. Light splits into
+ * rainbows on a white marble floor. Content is editorial, minimal.
  *
  * Narrative arc (scroll 0 → 1):
- *   membrane  0.00–0.12  The living threshold
- *   core      0.12–0.28  The Node.js crystalline heart
- *   o1..o4    0.28–0.72  Four project organs, each its own biology
- *   nervous   0.72–0.88  The technology nervous system
- *   signal    0.88–1.00  The outward communication aperture
+ *   hero     0.00–0.12  The prism catches light
+ *   about    0.12–0.25  The craftsman
+ *   p1–p4    0.25–0.75  Four facets, four projects
+ *   skills   0.75–0.88  The instruments
+ *   contact  0.88–1.00  The light continues
  */
 
 export const SECTION_VH: Record<string, number> = {
-  membrane: 190,
-  core: 230,
-  o1: 155,
-  o2: 155,
-  o3: 155,
-  o4: 155,
-  nervous: 250,
-  signal: 170,
+  hero: 200,
+  about: 200,
+  p1: 160,
+  p2: 160,
+  p3: 160,
+  p4: 160,
+  skills: 200,
+  contact: 200,
 };
 
 export const ORDER = [
-  "membrane",
-  "core",
-  "o1",
-  "o2",
-  "o3",
-  "o4",
-  "nervous",
-  "signal",
+  "hero",
+  "about",
+  "p1",
+  "p2",
+  "p3",
+  "p4",
+  "skills",
+  "contact",
 ] as const;
 export type ChapterId = (typeof ORDER)[number];
 
-/** Normalized [start,end] scroll ranges per chapter, derived from section heights. */
 function deriveRanges(): Record<string, [number, number]> {
   const total = Object.values(SECTION_VH).reduce((a, b) => a + b, 0);
-  const usable = total - 100; // last viewport still needs to reach progress 1
+  const usable = total - 100;
   let acc = 0;
   const ranges: Record<string, [number, number]> = {};
   for (const id of ORDER) {
@@ -52,24 +50,23 @@ function deriveRanges(): Record<string, [number, number]> {
 export const DEFAULT_RANGES = deriveRanges();
 
 export const CHAPTER_META: Record<string, { n: string; label: string }> = {
-  membrane: { n: "01", label: "IT BECOMES A NAME" },
-  core: { n: "02", label: "IT BECOMES A GEAR" },
-  o1: { n: "03", label: "IT BECOMES 01" },
-  o2: { n: "04", label: "IT BECOMES 02" },
-  o3: { n: "05", label: "IT BECOMES 03" },
-  o4: { n: "06", label: "IT BECOMES 04" },
-  nervous: { n: "07", label: "IT BECOMES A MIND" },
-  signal: { n: "08", label: "IT BECOMES FIN." },
+  hero: { n: "01", label: "IT CATCHES LIGHT" },
+  about: { n: "02", label: "THE CRAFTSMAN" },
+  p1: { n: "03", label: "FACET ONE" },
+  p2: { n: "04", label: "FACET TWO" },
+  p3: { n: "05", label: "FACET THREE" },
+  p4: { n: "06", label: "FACET FOUR" },
+  skills: { n: "07", label: "THE INSTRUMENTS" },
+  contact: { n: "08", label: "THE LIGHT CONTINUES" },
 };
 
-/** The name bounced as balloon blocks above the open toybox. */
 export const MIND_NAME = "UMESH";
 
 export interface Project {
   id: string;
   index: string;
   title: string;
-  organ: string;
+  facet: string;
   tagline: string;
   year: string;
   role: string;
@@ -84,10 +81,10 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    id: "o1",
+    id: "p1",
     index: "01",
     title: "Crystalline Archive",
-    organ: "A library of soft sorting blocks stacked to the sky.",
+    facet: "A library rendered as light through glass.",
     tagline: "Ten million documents, each one a crystal you can hold.",
     year: "2025",
     role: "MERN Architect",
@@ -96,58 +93,58 @@ export const PROJECTS: Project[] = [
       "A research platform where a 10M-document MongoDB grid is browsed as a navigable crystalline lattice — faceted search rendered as refraction, aggregations as light.",
     body: [
       "The archive indexes ten million research documents into a geometric schema: every facet of every crystal is a query dimension. Sharded MongoDB clusters stream aggregation pipelines over change streams, so the lattice re-crystallizes live as filters shift.",
-      "A Node.js worker mesh pre-computes hot facets into Redis; Express serves delta-compressed patches over SSE. The React client renders the lattice with instanced meshes — sixty frames per second on a five-year-old laptop.",
+      "A Node.js worker mesh pre-computes hot facets into Redis; Express serves delta-compressed patches over SSE. The React client renders the lattice with instanced meshes — sixty frames per second on a mid-range laptop.",
     ],
     metrics: [
-      { k: "10M", v: "DOCUMENTS" },
-      { k: "38ms", v: "P95 QUERY" },
-      { k: "60fps", v: "ON INTEGRATED GPU" },
+      { k: "10M", v: "DOCUMENTS INDEXED" },
+      { k: "60fps", v: "LATTICE RENDER" },
+      { k: "<80ms", v: "FACET LATENCY" },
     ],
     links: [
-      { label: "LIVE ARCHIVE", href: "#" },
+      { label: "ENTER THE ARCHIVE", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#FF3D00",
-    gradient: "linear-gradient(135deg,#FAF7F0 0%,#FFE3D9 55%,#FAF7F0 100%)",
+    accent: "#C8A96B",
+    gradient: "linear-gradient(135deg,#FAFAF7 0%,#E8E0D0 55%,#FAFAF7 100%)",
   },
   {
-    id: "o2",
+    id: "p2",
     index: "02",
     title: "React Storm",
-    organ: "A pit of pastel balls that ripple with every gesture.",
-    tagline: "A real-time collaboration engine that thinks in weather.",
+    facet: "A storm of components, tamed into architecture.",
+    tagline: "Three hundred components, one coherent climate.",
     year: "2024",
-    role: "Lead Full-Stack Engineer",
-    stack: ["React", "Socket.IO", "Node.js", "CRDTs", "Canvas"],
+    role: "Lead Frontend Engineer",
+    stack: ["React", "TypeScript", "Zustand", "Vite", "Tailwind"],
     summary:
-      "A multiplayer design surface where hundreds of cursors converge and scatter like charged particles — CRDT-synced, conflict-free, alive.",
+      "A fintech dashboard rebuilt from a tangled SPA into a typed, testable, design-system-driven climate — three hundred components breathing as one.",
     body: [
-      "Every gesture broadcasts through a Node.js fan-out tree; Yjs CRDTs merge concurrent edits without a lock in sight. Presence is modeled as a particle field — idle collaborators drift, active ones arc like lightning finding ground.",
-      "The React layer renders through a single canvas with a retained scene graph, so two hundred simultaneous editors cost less than one animated div each. Latency budget: one frame.",
+      "The legacy dashboard was a single 40,000-line component tree with state in prop-drilling chains. We carved it into a typed component architecture: Zustand stores for climate state, a headless design system for the sky, and a strict module boundary that made the build self-enforcing.",
+      "Vite replaced webpack; cold start dropped from 28s to 1.4s. A visual-regression harness of 1,200 screenshots guards every PR. The storm still rages — but now it's weather, not wreckage.",
     ],
     metrics: [
-      { k: "200+", v: "CONCURRENT EDITORS" },
-      { k: "16ms", v: "SYNC LATENCY" },
-      { k: "99.98%", v: "UPTIME" },
+      { k: "300", v: "TYPED COMPONENTS" },
+      { k: "-95%", v: "COLD START" },
+      { k: "1.2K", v: "VISUAL TESTS" },
     ],
     links: [
-      { label: "ENTER THE STORM", href: "#" },
+      { label: "WALK THE CLIMATE", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#1D4ED8",
-    gradient: "linear-gradient(135deg,#FAF7F0 0%,#DCE7FF 55%,#FAF7F0 100%)",
+    accent: "#8B7355",
+    gradient: "linear-gradient(135deg,#FAFAF7 0%,#D8D0C0 55%,#FAFAF7 100%)",
   },
   {
-    id: "o3",
+    id: "p3",
     index: "03",
     title: "Liquid River",
-    organ: "Chrome marbles racing down loops of glossy slide.",
-    tagline: "Payment infrastructure that flows like water.",
+    facet: "A river of transactions, flowing without loss.",
+    tagline: "Forty-two hundred transactions per second, zero lost.",
     year: "2024",
-    role: "Backend Engineer",
-    stack: ["Node.js", "Express", "Kafka", "PostgreSQL", "Docker"],
+    role: "Backend Architect",
+    stack: ["Node.js", "Kafka", "PostgreSQL", "Redis", "Docker"],
     summary:
-      "A high-throughput transaction pipeline moving $2M daily — event-sourced, exactly-once, observable down to the individual droplet.",
+      "A payment river processing $2M daily across distributed ledgers — built for exactly-once semantics, visible as flow, resilient as water.",
     body: [
       "Transactions enter as tributaries, merge into Kafka streams, and settle through idempotent workers with sagas compensating every failure path. Exactly-once semantics enforced via transactional outbox — no dropped drops, ever.",
       "An Express control plane exposes live flow telemetry; backpressure is visible as viscosity. When volume spikes, the river widens instead of breaking its banks.",
@@ -161,14 +158,14 @@ export const PROJECTS: Project[] = [
       { label: "FOLLOW THE RIVER", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#0D7A5F",
-    gradient: "linear-gradient(135deg,#FAF7F0 0%,#D7EEE6 55%,#FAF7F0 100%)",
+    accent: "#A8A29E",
+    gradient: "linear-gradient(135deg,#FAFAF7 0%,#D0D0D0 55%,#FAFAF7 100%)",
   },
   {
-    id: "o4",
+    id: "p4",
     index: "04",
     title: "Server Garden",
-    organ: "A toy greenhouse where gummy plants grow on uptime.",
+    facet: "A garden that grows in data, wilts in truth.",
     tagline: "An IoT farm monitored like a living ecosystem.",
     year: "2023",
     role: "Full-Stack Engineer",
@@ -188,30 +185,29 @@ export const PROJECTS: Project[] = [
       { label: "WALK THE GARDEN", href: "#" },
       { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#B45309",
-    gradient: "linear-gradient(135deg,#FAF7F0 0%,#F3E3CC 55%,#FAF7F0 100%)",
+    accent: "#C8A96B",
+    gradient: "linear-gradient(135deg,#FAFAF7 0%,#E0D8C8 55%,#FAFAF7 100%)",
   },
 ];
 
-/** Type cases — every technology is a drawer of hot metal type. */
 export const VESSELS: {
   name: string;
   color: string;
   desc: string;
   group: "CORE" | "SURFACE";
 }[] = [
-  { name: "MongoDB", color: "#1D4ED8", desc: "the 12-point data cabinets", group: "CORE" },
-  { name: "Express", color: "#0D7A5F", desc: "the fast jobbing case", group: "CORE" },
-  { name: "React", color: "#7C3AED", desc: "branching ligature sorts", group: "CORE" },
-  { name: "Node.js", color: "#FF3D00", desc: "the driving engine sort", group: "CORE" },
-  { name: "TypeScript", color: "#141414", desc: "gauge-true body type", group: "CORE" },
-  { name: "GraphQL", color: "#B45309", desc: "single-root query trees", group: "CORE" },
-  { name: "Redis", color: "#DC2626", desc: "blazing display capitals", group: "SURFACE" },
-  { name: "Kafka", color: "#0F766E", desc: "persistent event columns", group: "SURFACE" },
-  { name: "Three.js", color: "#65A30D", desc: "the spatial reasoning fount", group: "SURFACE" },
-  { name: "GLSL", color: "#DB2777", desc: "pure composed light", group: "SURFACE" },
-  { name: "Docker", color: "#0EA5E9", desc: "locked-in chase frames", group: "SURFACE" },
-  { name: "AWS", color: "#D97706", desc: "distributed foundry rows", group: "SURFACE" },
+  { name: "MongoDB", color: "#C8A96B", desc: "the data cabinets", group: "CORE" },
+  { name: "Express", color: "#8B7355", desc: "the fast jobbing press", group: "CORE" },
+  { name: "React", color: "#A8A29E", desc: "branching ligature sorts", group: "CORE" },
+  { name: "Node.js", color: "#1A1A1A", desc: "the driving engine", group: "CORE" },
+  { name: "TypeScript", color: "#C8A96B", desc: "gauge-true body type", group: "CORE" },
+  { name: "GraphQL", color: "#8B7355", desc: "single-root query trees", group: "CORE" },
+  { name: "Redis", color: "#A8A29E", desc: "blazing display capitals", group: "SURFACE" },
+  { name: "Kafka", color: "#1A1A1A", desc: "persistent event columns", group: "SURFACE" },
+  { name: "Three.js", color: "#C8A96B", desc: "the spatial reasoning fount", group: "SURFACE" },
+  { name: "GLSL", color: "#8B7355", desc: "pure composed light", group: "SURFACE" },
+  { name: "Docker", color: "#A8A29E", desc: "locked-in chase frames", group: "SURFACE" },
+  { name: "AWS", color: "#1A1A1A", desc: "distributed foundry rows", group: "SURFACE" },
 ];
 
 export const EMAIL = "hello@umesh.build";

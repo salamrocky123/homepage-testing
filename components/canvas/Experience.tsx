@@ -6,7 +6,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import {
   ChromaticAberration,
   EffectComposer,
-  Noise,
+  Bloom,
 } from "@react-three/postprocessing";
 import {
   ACESFilmicToneMapping,
@@ -15,24 +15,24 @@ import {
   Vector2,
 } from "three";
 import CameraRig from "./CameraRig";
-import Monolith from "./scenes/Monolith";
-import { TIER, frame, useStore } from "@/lib/store";
+import Prism from "./scenes/Prism";
+import Floor from "./scenes/Floor";
+import { TIER, useStore } from "@/lib/store";
 
-/* Flat-print post: paper grain + velocity prismatic fringe. Nothing else. */
 function Effects() {
   const reduced = useStore((s) => s.reducedMotion);
-  const caOffset = useMemo(() => new Vector2(0.00035, 0.00025), []);
+  const caOffset = useMemo(() => new Vector2(0.0003, 0.0002), []);
   const vel = useRef(0);
 
   useFrame((_, dt) => {
     const st = useStore.getState();
     vel.current = MathUtils.damp(
       vel.current,
-      Math.min(Math.abs(st.velocity) * 0.02, 1),
+      Math.min(Math.abs(st.velocity) * 0.015, 1),
       4,
       dt
     );
-    const k = 0.00035 + vel.current * 0.001;
+    const k = 0.0003 + vel.current * 0.0008;
     caOffset.set(k, k * 0.7);
   });
 
@@ -42,10 +42,15 @@ function Effects() {
         <ChromaticAberration
           offset={caOffset}
           radialModulation
-          modulationOffset={0.4}
+          modulationOffset={0.3}
         />
       )}
-      <Noise opacity={0.045} />
+      <Bloom
+        intensity={0.4}
+        luminanceThreshold={0.85}
+        luminanceSmoothing={0.3}
+        mipmapBlur
+      />
     </EffectComposer>
   );
 }
@@ -63,10 +68,10 @@ export default function Experience() {
         stencil: false,
         powerPreference: "high-performance",
       }}
-      camera={{ fov: 44, near: 0.1, far: 400, position: [0, 8, 26] }}
+      camera={{ fov: 42, near: 0.1, far: 100, position: [0, 0.5, 6] }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.0;
+        gl.toneMappingExposure = 1.1;
       }}
     >
       <PerformanceMonitor
@@ -74,12 +79,13 @@ export default function Experience() {
         onIncline={() => setDpr((d) => Math.min(maxDpr, +(d + 0.25).toFixed(2)))}
       >
         <Suspense fallback={null}>
-          {/* The paper void — the camera never leaves this room */}
-          <color attach="background" args={["#FAF7F0"]} />
-          <fogExp2 attach="fog" args={["#FAF7F0", 0.006]} />
-
+          <color attach="background" args={["#FAFAF7"]} />
+          <ambientLight intensity={0.6} />
+          <directionalLight position={[5, 8, 3]} intensity={1.2} />
+          <directionalLight position={[-3, 4, -2]} intensity={0.4} color="#E8E0D0" />
           <CameraRig />
-          <Monolith />
+          <Prism />
+          <Floor />
           <Effects />
         </Suspense>
       </PerformanceMonitor>

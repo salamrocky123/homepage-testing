@@ -6,34 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EMAIL, PROJECTS, SECTION_VH, SOCIALS, VESSELS } from "@/lib/data";
 import { useStore } from "@/lib/store";
 
-/**
- * The narrative layer.
- * Each chapter is a real <section> (SEO/a11y) whose height exceeds the
- * viewport; a sticky inner wrapper pins the caption while the section
- * scrolls past. GSAP scrubs each caption in/hold/out in perfect sync
- * with the 3D camera path (both read the same scroll progress).
- */
 export default function Sections() {
   const root = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-
-  // Kinetic variable type: body weight answers scroll velocity.
-  useEffect(() => {
-    const reduced = useStore.getState().reducedMotion;
-    if (reduced) return;
-    let w = 400;
-    const tick = () => {
-      const v = Math.min(Math.abs(useStore.getState().velocity) * 0.9, 300);
-      w += (400 + v - w) * 0.12;
-      root.current
-        ?.querySelectorAll<HTMLElement>("[data-kinetic]")
-        .forEach((el) => {
-          el.style.fontVariationSettings = `"wght" ${Math.round(w)}`;
-        });
-    };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
-  }, []);
 
   const copyEmail = async () => {
     try {
@@ -48,13 +23,13 @@ export default function Sections() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const reduced = useStore.getState().reducedMotion;
-    const y = reduced ? 0 : 56;
+    const y = reduced ? 0 : 50;
 
     const ctx = gsap.context(() => {
       root.current?.querySelectorAll<HTMLElement>("[data-chapter]").forEach((sec) => {
         const cap = sec.querySelector<HTMLElement>("[data-caption]");
         if (!cap) return;
-        const isMembrane = sec.dataset.chapter === "membrane";
+        const isHero = sec.dataset.chapter === "hero";
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -66,11 +41,10 @@ export default function Sections() {
           },
         });
 
-        if (isMembrane) {
-          // Visible on arrival; dissolve as the membrane opens.
-          tl.fromTo(cap, { autoAlpha: 1, y: 0 }, { autoAlpha: 1, y: 0, duration: 0.72 }).to(
+        if (isHero) {
+          tl.fromTo(cap, { autoAlpha: 1, y: 0 }, { autoAlpha: 1, y: 0, duration: 0.7 }).to(
             cap,
-            { autoAlpha: 0, y: -y, duration: 0.28 }
+            { autoAlpha: 0, y: -y, duration: 0.3 }
           );
         } else {
           tl.fromTo(cap, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: 0.2 })

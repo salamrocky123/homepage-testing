@@ -29,7 +29,7 @@ function measureRanges() {
     );
     ranges[id] = [start, end];
   });
-  useStore.setState({ ranges });
+  // Ranges no longer stored in zustand — HUD computes chapter from progress.
 }
 
 export default function SmoothScroll() {
