@@ -9,10 +9,10 @@ import { EMAIL, SOCIALS } from "@/lib/data";
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Kael Voss",
-  jobTitle: "Creative Developer",
+  name: "Umesh",
+  jobTitle: "MERN Architect",
   email: `mailto:${EMAIL}`,
-  url: "https://kaelvoss.dev",
+  url: "https://umesh.build",
   sameAs: SOCIALS.filter((s) => s.href.startsWith("http")).map((s) => s.href),
 };
 
@@ -30,7 +30,7 @@ export default function Page() {
       {/* Scroll engine (Lenis + GSAP sync) */}
       <SmoothScroll />
 
-      {/* The living 3D world */}
+      {/* The toy universe */}
       <div className="canvas-root" aria-hidden>
         <Experience />
       </div>

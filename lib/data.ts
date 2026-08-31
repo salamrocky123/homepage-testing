@@ -1,21 +1,38 @@
 /**
- * Single source of truth for the narrative structure.
+ * LUMINOUS DARKNESS — single source of truth for the narrative structure.
  * SECTION_VH drives BOTH the DOM layout (section heights in vh) and the
  * default RANGES fallback, so the 3D choreography can never drift out of
  * sync with the copy.
+ *
+ * Narrative arc (scroll 0 → 1):
+ *   membrane  0.00–0.12  The living threshold
+ *   core      0.12–0.28  The Node.js crystalline heart
+ *   o1..o4    0.28–0.72  Four project organs, each its own biology
+ *   nervous   0.72–0.88  The technology nervous system
+ *   signal    0.88–1.00  The outward communication aperture
  */
 
 export const SECTION_VH: Record<string, number> = {
-  hero: 220,
-  genesis: 220,
-  p1: 170,
-  p2: 170,
-  p3: 170,
-  skills: 240,
-  finale: 160,
+  membrane: 190,
+  core: 230,
+  o1: 155,
+  o2: 155,
+  o3: 155,
+  o4: 155,
+  nervous: 250,
+  signal: 170,
 };
 
-export const ORDER = ["hero", "genesis", "p1", "p2", "p3", "skills", "finale"] as const;
+export const ORDER = [
+  "membrane",
+  "core",
+  "o1",
+  "o2",
+  "o3",
+  "o4",
+  "nervous",
+  "signal",
+] as const;
 export type ChapterId = (typeof ORDER)[number];
 
 /** Normalized [start,end] scroll ranges per chapter, derived from section heights. */
@@ -35,19 +52,24 @@ function deriveRanges(): Record<string, [number, number]> {
 export const DEFAULT_RANGES = deriveRanges();
 
 export const CHAPTER_META: Record<string, { n: string; label: string }> = {
-  hero: { n: "00", label: "THE VOID" },
-  genesis: { n: "01", label: "GENESIS" },
-  p1: { n: "02", label: "AURORA" },
-  p2: { n: "03", label: "NEURAL CANVAS" },
-  p3: { n: "04", label: "ORBITAL" },
-  skills: { n: "05", label: "THE FORGE" },
-  finale: { n: "06", label: "TRANSMISSION" },
+  membrane: { n: "00", label: "THE TOYBOX LID" },
+  core: { n: "01", label: "THE GUMBALL HUB" },
+  o1: { n: "02", label: "BLOCK LIBRARY" },
+  o2: { n: "03", label: "THE BALL PIT" },
+  o3: { n: "04", label: "SLIDE WORLD" },
+  o4: { n: "05", label: "GREENHOUSE PLAYSET" },
+  nervous: { n: "06", label: "CIRCUIT TRAIN SET" },
+  signal: { n: "07", label: "LAUNCH PAD" },
 };
+
+/** The name bounced as balloon blocks above the open toybox. */
+export const MIND_NAME = "UMESH";
 
 export interface Project {
   id: string;
   index: string;
   title: string;
+  organ: string;
   tagline: string;
   year: string;
   role: string;
@@ -62,90 +84,141 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    id: "p1",
+    id: "o1",
     index: "01",
-    title: "Aurora",
-    tagline: "Headless commerce with a soul.",
-    year: "2024",
-    role: "Lead Creative Developer",
-    stack: ["Next.js", "Shopify Hydrogen", "GLSL", "GSAP"],
-    summary:
-      "A flagship storefront for a Scandinavian fashion house — cloth simulated at 60fps, shader-driven product reveals, and a checkout that feels like a fitting room.",
-    body: [
-      "The brief asked for luxury without latency. We rebuilt the entire purchase journey as one continuous WebGL scene: garments drape in real time via position-based dynamics, and every product transition is a shader morph rather than a page load.",
-      "Under the hood, a Hydrogen backend streams edge-cached product graphs into an R3F scene graph. Custom depth-aware refraction sells the glass UI, while a strict instancing budget keeps the whole experience under 1.4 MB.",
-    ],
-    metrics: [
-      { k: "+38%", v: "CONVERSION" },
-      { k: "0.8s", v: "LCP" },
-      { k: "SOTD", v: "FWA" },
-    ],
-    links: [
-      { label: "LIVE SITE", href: "#" },
-      { label: "CASE FILM", href: "#" },
-    ],
-    accent: "#d8b26a",
-    gradient: "linear-gradient(135deg,#1a1206 0%,#3a2a10 45%,#0c0c14 100%)",
-  },
-  {
-    id: "p2",
-    index: "02",
-    title: "Neural Canvas",
-    tagline: "A generative playground painted with math.",
-    year: "2023",
-    role: "Creator & Engineer",
-    stack: ["React", "WebGL2", "GPGPU", "WASM"],
-    summary:
-      "A browser-native art tool where brushstrokes become particle systems — 120k particles simulated entirely on the GPU, curated prints, zero installs.",
-    body: [
-      "Every stroke is a force field. Velocity fields are baked into float textures each frame; a curl-noise advection pass moves 120,000 particles through them at ~4 ms per frame on integrated graphics.",
-      "The export pipeline rasterizes any frame to gallery-grade prints; a tiny WASM module handles color management so browser colors match print colors exactly.",
-    ],
-    metrics: [
-      { k: "120K", v: "PARTICLES" },
-      { k: "4ms", v: "PER FRAME" },
-      { k: "#1", v: "PRODUCT HUNT" },
-    ],
-    links: [
-      { label: "OPEN STUDIO", href: "#" },
-      { label: "SOURCE", href: "#" },
-    ],
-    accent: "#7fd4ff",
-    gradient: "linear-gradient(135deg,#04121f 0%,#0a3550 50%,#05060d 100%)",
-  },
-  {
-    id: "p3",
-    index: "03",
-    title: "Orbital",
-    tagline: "A product launch in zero gravity.",
+    title: "Crystalline Archive",
+    organ: "A library of soft sorting blocks stacked to the sky.",
+    tagline: "Ten million documents, each one a crystal you can hold.",
     year: "2025",
-    role: "Technical Director",
-    stack: ["Three.js", "R3F", "Physics", "Drei"],
+    role: "MERN Architect",
+    stack: ["MongoDB", "Express", "React", "Node.js", "Redis"],
     summary:
-      "An immersive reveal for a satellite-IoT startup — physics-accurate orbits, live telemetry, and a hardware configurator that closes deals from orbit.",
+      "A research platform where a 10M-document MongoDB grid is browsed as a navigable crystalline lattice — faceted search rendered as refraction, aggregations as light.",
     body: [
-      "Prospects don't read spec sheets; they fly the constellation. Each satellite obeys Keplerian propagation and dragging time scrubs ground-station passes computed live in the browser.",
-      "The configurator mounts customer payloads onto a physically-simulated bus with mass and power budgets enforced in real time — quotes generate themselves as you build.",
+      "The archive indexes ten million research documents into a geometric schema: every facet of every crystal is a query dimension. Sharded MongoDB clusters stream aggregation pipelines over change streams, so the lattice re-crystallizes live as filters shift.",
+      "A Node.js worker mesh pre-computes hot facets into Redis; Express serves delta-compressed patches over SSE. The React client renders the lattice with instanced meshes — sixty frames per second on a five-year-old laptop.",
     ],
     metrics: [
-      { k: "3.2M", v: "SESSIONS" },
-      { k: "6:40", v: "AVG TIME" },
-      { k: "SOTM", v: "AWWWARDS" },
+      { k: "10M", v: "DOCUMENTS" },
+      { k: "38ms", v: "P95 QUERY" },
+      { k: "60fps", v: "ON INTEGRATED GPU" },
     ],
     links: [
-      { label: "ENTER ORBIT", href: "#" },
-      { label: "TELEMETRY DEMO", href: "#" },
+      { label: "LIVE ARCHIVE", href: "#" },
+      { label: "CASE STUDY", href: "#" },
     ],
-    accent: "#9fffcf",
-    gradient: "linear-gradient(135deg,#03130b 0%,#0b3a24 55%,#06070e 100%)",
+    accent: "#4D96FF",
+    gradient: "linear-gradient(135deg,#EAF4FF 0%,#CFE6FF 50%,#FFF7EC 100%)",
+  },
+  {
+    id: "o2",
+    index: "02",
+    title: "React Storm",
+    organ: "A pit of pastel balls that ripple with every gesture.",
+    tagline: "A real-time collaboration engine that thinks in weather.",
+    year: "2024",
+    role: "Lead Full-Stack Engineer",
+    stack: ["React", "Socket.IO", "Node.js", "CRDTs", "Canvas"],
+    summary:
+      "A multiplayer design surface where hundreds of cursors converge and scatter like charged particles — CRDT-synced, conflict-free, alive.",
+    body: [
+      "Every gesture broadcasts through a Node.js fan-out tree; Yjs CRDTs merge concurrent edits without a lock in sight. Presence is modeled as a particle field — idle collaborators drift, active ones arc like lightning finding ground.",
+      "The React layer renders through a single canvas with a retained scene graph, so two hundred simultaneous editors cost less than one animated div each. Latency budget: one frame.",
+    ],
+    metrics: [
+      { k: "200+", v: "CONCURRENT EDITORS" },
+      { k: "16ms", v: "SYNC LATENCY" },
+      { k: "99.98%", v: "UPTIME" },
+    ],
+    links: [
+      { label: "ENTER THE STORM", href: "#" },
+      { label: "CASE STUDY", href: "#" },
+    ],
+    accent: "#C77DFF",
+    gradient: "linear-gradient(135deg,#F6EFFF 0%,#E7D4FF 50%,#FFF7EC 100%)",
+  },
+  {
+    id: "o3",
+    index: "03",
+    title: "Liquid River",
+    organ: "Chrome marbles racing down loops of glossy slide.",
+    tagline: "Payment infrastructure that flows like water.",
+    year: "2024",
+    role: "Backend Engineer",
+    stack: ["Node.js", "Express", "Kafka", "PostgreSQL", "Docker"],
+    summary:
+      "A high-throughput transaction pipeline moving $2M daily — event-sourced, exactly-once, observable down to the individual droplet.",
+    body: [
+      "Transactions enter as tributaries, merge into Kafka streams, and settle through idempotent workers with sagas compensating every failure path. Exactly-once semantics enforced via transactional outbox — no dropped drops, ever.",
+      "An Express control plane exposes live flow telemetry; backpressure is visible as viscosity. When volume spikes, the river widens instead of breaking its banks.",
+    ],
+    metrics: [
+      { k: "$2M", v: "DAILY VOLUME" },
+      { k: "4.2K", v: "TX / SECOND PEAK" },
+      { k: "0", v: "LOST TRANSACTIONS" },
+    ],
+    links: [
+      { label: "FOLLOW THE RIVER", href: "#" },
+      { label: "CASE STUDY", href: "#" },
+    ],
+    accent: "#6BCB77",
+    gradient: "linear-gradient(135deg,#EAFBF0 0%,#CFF3DD 50%,#FFF7EC 100%)",
+  },
+  {
+    id: "o4",
+    index: "04",
+    title: "Server Garden",
+    organ: "A toy greenhouse where gummy plants grow on uptime.",
+    tagline: "An IoT farm monitored like a living ecosystem.",
+    year: "2023",
+    role: "Full-Stack Engineer",
+    stack: ["React", "Node.js", "MQTT", "MongoDB", "Timeseries"],
+    summary:
+      "Twelve thousand sensors across three vertical farms, visualized as a garden that grows in data — wilting in truth when systems struggle.",
+    body: [
+      "MQTT telemetry lands in a Node ingestion service, downsamples into MongoDB timeseries collections, and blooms upward through a React garden where every plant is a live circuit. Health is color, growth is uptime, wilt is incident.",
+      "Anomaly detection runs at the edge on the same Node runtime — the garden doesn't just show problems, it grows thorns around them so nobody scrolls past.",
+    ],
+    metrics: [
+      { k: "12K", v: "LIVE SENSORS" },
+      { k: "-31%", v: "WATER USAGE" },
+      { k: "24/7", v: "SELF-HEALING" },
+    ],
+    links: [
+      { label: "WALK THE GARDEN", href: "#" },
+      { label: "CASE STUDY", href: "#" },
+    ],
+    accent: "#FFD93D",
+    gradient: "linear-gradient(135deg,#FFF9E3 0%,#FFEFB8 50%,#FFF7EC 100%)",
   },
 ];
 
-export const EMAIL = "hello@kaelvoss.dev";
+/** Nervous-system vessels — technologies as cars on the circuit train. */
+export const VESSELS: {
+  name: string;
+  color: string;
+  desc: string;
+  group: "CORE" | "SURFACE";
+}[] = [
+  { name: "MongoDB", color: "#4D96FF", desc: "the block-stacked freight cars", group: "CORE" },
+  { name: "Express", color: "#6BCB77", desc: "the fast switchyard engine", group: "CORE" },
+  { name: "React", color: "#C77DFF", desc: "branching brick arches", group: "CORE" },
+  { name: "Node.js", color: "#FF6B6B", desc: "the warm high-pressure locomotive", group: "CORE" },
+  { name: "TypeScript", color: "#2B1B3D", desc: "track-gauge-hardened pathways", group: "CORE" },
+  { name: "GraphQL", color: "#FFB482", desc: "single-root branch lines", group: "CORE" },
+  { name: "Redis", color: "#FFD93D", desc: "blazing short-term sparks", group: "SURFACE" },
+  { name: "Kafka", color: "#FF8F5C", desc: "persistent event wagons", group: "SURFACE" },
+  { name: "Three.js", color: "#3ECFB2", desc: "the spatial reasoning caboose", group: "SURFACE" },
+  { name: "GLSL", color: "#8FD3FF", desc: "pure playful language", group: "SURFACE" },
+  { name: "Docker", color: "#9BB0FF", desc: "containment toyboxes", group: "SURFACE" },
+  { name: "AWS", color: "#7ED98F", desc: "distributed dandelions", group: "SURFACE" },
+];
+
+export const EMAIL = "hello@umesh.build";
 
 export const SOCIALS = [
   { label: "GITHUB", href: "https://github.com" },
+  { label: "LINKEDIN", href: "https://linkedin.com" },
   { label: "X / TWITTER", href: "https://x.com" },
-  { label: "READ.CV", href: "https://read.cv" },
   { label: "RESUME.PDF", href: "#" },
 ];

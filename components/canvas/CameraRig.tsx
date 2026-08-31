@@ -9,52 +9,57 @@ type Key = { p: number; pos: Vector3; tgt: Vector3; amp: number };
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 /**
- * Cinematic camera path.
+ * Springy toy-track dolly.
  *
- * Keys are expressed as (chapter, localT) pairs so they re-anchor to the
- * real DOM layout whenever ranges are re-measured. The path:
- *   wide void → drift in → orbit monolith (3/4 → side → frontal close)
- *   → sweep right into Aurora → arc around it
- *   → cross left to Neural Canvas → arc
- *   → rise to Orbital → arc
- *   → descend into the Forge → half-orbit → push close
- *   → glide to the Portal → slow final dolly onto the contact card.
- * `amp` is mouse-parallax amplitude per key (wide shots float more).
+ * The camera rides a dolly car through the daylight soundstage: high
+ * over the toybox as its lid opens -> slow orbit of the gumball hub ->
+ * stop by each playset -> swooping flight over the circuit train ->
+ * decelerate onto the hill overlooking the launch pad. Everything is
+ * damped with springy overshoot; fast scrolls punch the FOV like a
+ * zoom burst on a toy camera.
  */
 function buildKeys(R: Record<string, [number, number]>): Key[] {
   const seg = (c: string, t: number) => {
     const r = R[c] ?? [0, 1];
     return r[0] + (r[1] - r[0]) * t;
   };
-  const { mono, p1, p2, p3, forge, finale } = POS;
-  const card = finale.clone().add(V(-2.2, -0.4, 2.5)); // contact card focus
+  const { core, o1, o2, o3, o4, nervous, signal } = POS;
+  const card = signal.clone().add(V(-1.4, 0.8, 5)); // contact card focus
   return [
-    { p: 0.0, pos: V(0, 0.6, 30), tgt: V(0, 0.8, 0), amp: 1.0 },
-    { p: seg("hero", 0.94), pos: V(0, 1.4, 21), tgt: V(0, 1.2, -6), amp: 0.9 },
+    // — The Toybox Lid: arrive high, dive toward the box as it opens
+    { p: 0.0, pos: V(0, 7, 30), tgt: V(0, 4, 0), amp: 1.0 },
+    { p: seg("membrane", 0.45), pos: V(4, 6, 20), tgt: V(0, 4.5, -2), amp: 0.85 },
+    { p: seg("membrane", 0.9), pos: V(0, 5, 11), tgt: core.clone(), amp: 0.55 },
 
-    { p: seg("genesis", 0.22), pos: mono.clone().add(V(10, 2.6, 14)), tgt: mono.clone(), amp: 0.7 },
-    { p: seg("genesis", 0.5), pos: mono.clone().add(V(-9, 3.4, 6)), tgt: mono.clone(), amp: 0.6 },
-    { p: seg("genesis", 0.96), pos: mono.clone().add(V(0.5, 0.9, 11.5)), tgt: mono.clone(), amp: 0.5 },
+    // — The Gumball Hub: slow half-orbit of the machine
+    { p: seg("core", 0.3), pos: core.clone().add(V(11, 3, 12)), tgt: core.clone().add(V(0, 4, 0)), amp: 0.6 },
+    { p: seg("core", 0.6), pos: core.clone().add(V(-10, 4, 10)), tgt: core.clone().add(V(0, 4, 0)), amp: 0.55 },
+    { p: seg("core", 0.95), pos: core.clone().add(V(-3, 2, 14)), tgt: o1.clone(), amp: 0.5 },
 
-    { p: seg("p1", 0.35), pos: p1.clone().add(V(11, 3, 10)), tgt: p1.clone(), amp: 0.55 },
-    { p: seg("p1", 0.62), pos: p1.clone().add(V(-6, 1.6, 8)), tgt: p1.clone(), amp: 0.5 },
-    { p: seg("p1", 0.97), pos: p1.clone().add(V(3, 0.8, 11)), tgt: p1.clone().add(V(0, 0.5, -2)), amp: 0.5 },
+    // — Block Library
+    { p: seg("o1", 0.35), pos: o1.clone().add(V(11, 5, 11)), tgt: o1.clone().add(V(0, 2.5, 0)), amp: 0.55 },
+    { p: seg("o1", 0.8), pos: o1.clone().add(V(-7, 3.5, 10)), tgt: o1.clone().add(V(0, 2, 0)), amp: 0.5 },
 
-    { p: seg("p2", 0.35), pos: p2.clone().add(V(-10, 2.5, 9)), tgt: p2.clone(), amp: 0.55 },
-    { p: seg("p2", 0.62), pos: p2.clone().add(V(7, 1.8, 8)), tgt: p2.clone(), amp: 0.5 },
-    { p: seg("p2", 0.97), pos: p2.clone().add(V(-2, 1, 10.5)), tgt: p2.clone(), amp: 0.5 },
+    // — Ball Pit
+    { p: seg("o2", 0.35), pos: o2.clone().add(V(-10, 5, 10)), tgt: o2.clone().add(V(0, 1.5, 0)), amp: 0.55 },
+    { p: seg("o2", 0.8), pos: o2.clone().add(V(7, 4, 9)), tgt: o2.clone().add(V(0, 1.2, 0)), amp: 0.5 },
 
-    { p: seg("p3", 0.35), pos: p3.clone().add(V(9, 3.5, 9)), tgt: p3.clone(), amp: 0.55 },
-    { p: seg("p3", 0.62), pos: p3.clone().add(V(-7, 2.2, 7.5)), tgt: p3.clone(), amp: 0.5 },
-    { p: seg("p3", 0.97), pos: p3.clone().add(V(0, 1.2, 10)), tgt: p3.clone(), amp: 0.5 },
+    // — Slide World (raised)
+    { p: seg("o3", 0.35), pos: o3.clone().add(V(9, 2, 12)), tgt: o3.clone().add(V(0, 1.5, 0)), amp: 0.55 },
+    { p: seg("o3", 0.8), pos: o3.clone().add(V(-6, 1, 10)), tgt: o3.clone().add(V(0, 1, 0)), amp: 0.5 },
 
-    { p: seg("skills", 0.3), pos: forge.clone().add(V(0, 3.5, 17)), tgt: forge.clone(), amp: 0.5 },
-    { p: seg("skills", 0.62), pos: forge.clone().add(V(6, 2, 12)), tgt: forge.clone(), amp: 0.45 },
-    { p: seg("skills", 0.97), pos: forge.clone().add(V(0, 1.8, 9.5)), tgt: forge.clone(), amp: 0.4 },
+    // — Greenhouse Playset
+    { p: seg("o4", 0.35), pos: o4.clone().add(V(-9, 4, 11)), tgt: o4.clone().add(V(0, 3, 0)), amp: 0.55 },
+    { p: seg("o4", 0.85), pos: o4.clone().add(V(3, 3, 10)), tgt: nervous.clone().add(V(0, 1.5, 0)), amp: 0.5 },
 
-    { p: seg("finale", 0.25), pos: finale.clone().add(V(0, 2, 15)), tgt: finale.clone().add(V(0, 0.6, 0)), amp: 0.45 },
-    { p: seg("finale", 0.6), pos: finale.clone().add(V(-1.5, 1.7, 10.5)), tgt: card, amp: 0.4 },
-    { p: 1.0, pos: finale.clone().add(V(-0.8, 1.6, 8.6)), tgt: card, amp: 0.35 },
+    // — Circuit Train: swooping flight over the loop
+    { p: seg("nervous", 0.3), pos: nervous.clone().add(V(7, 4, 17)), tgt: nervous.clone().add(V(0, 1.5, 0)), amp: 0.6 },
+    { p: seg("nervous", 0.6), pos: nervous.clone().add(V(-6, 3, 9)), tgt: nervous.clone().add(V(0, 1.5, -14)), amp: 0.65 },
+    { p: seg("nervous", 0.9), pos: nervous.clone().add(V(0, 2.5, 5)), tgt: signal.clone().add(V(0, 2, 0)), amp: 0.55 },
+
+    // — Launch Pad: decelerate, then watch the launch from the hill
+    { p: seg("signal", 0.45), pos: signal.clone().add(V(0, 2.5, 13)), tgt: signal.clone().add(V(0, 3, 0)), amp: 0.45 },
+    { p: 1.0, pos: card.clone().add(V(0.8, 1.6, 6.5)), tgt: card, amp: 0.35 },
   ];
 }
 
@@ -94,14 +99,14 @@ export default function CameraRig() {
     right: new Vector3(),
     up: new Vector3(),
   });
-  const cur = useRef({ fov: 42, amp: 1 });
+  const cur = useRef({ fov: 45, amp: 1 });
   const first = useRef(true);
 
   useFrame((state, dt) => {
     const st = useStore.getState();
     const p = MathUtils.clamp(st.progress, 0, 1);
 
-    // Map global progress → curve parameter u via chapter anchors.
+    // Map global progress -> curve parameter u via chapter anchors.
     let i = 0;
     while (i < anchors.length - 2 && p > anchors[i + 1]) i++;
     const span = Math.max(1e-5, anchors[i + 1] - anchors[i]);
@@ -116,7 +121,7 @@ export default function CameraRig() {
       amps[Math.min(i + 1, amps.length - 1)],
       tl
     );
-    cur.current.amp = MathUtils.damp(cur.current.amp, ampTarget, 3, dt);
+    cur.current.amp = MathUtils.damp(cur.current.amp, ampTarget, 4, dt);
 
     // Parallax offset in camera-local space (right/up columns of matrix).
     const mx = reduced ? 0 : ptr.current.x;
@@ -132,20 +137,20 @@ export default function CameraRig() {
       camera.position.copy(tmp.current.desired);
       first.current = false;
     } else {
-      // Exponential damping = framerate-independent smoothing.
-      camera.position.lerp(tmp.current.desired, 1 - Math.exp(-3.4 * dt));
+      // Springy dolly — snappier than the old cinematic drift.
+      camera.position.lerp(tmp.current.desired, 1 - Math.exp(-4.6 * dt));
     }
 
-    // Look target with slight mouse lead + idle breathing (world feels alive).
-    const breath = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.35) * 0.06;
-    tmp.current.tgt.x += mx * cur.current.amp * 0.5 + breath;
-    tmp.current.tgt.y += -my * cur.current.amp * 0.3 + Math.cos(state.clock.elapsedTime * 0.29) * 0.05;
+    // Look target with slight mouse lead + idle wobble (the set is alive).
+    const wob = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.06;
+    tmp.current.tgt.x += mx * cur.current.amp * 0.5 + wob;
+    tmp.current.tgt.y +=
+      -my * cur.current.amp * 0.3 + Math.cos(state.clock.elapsedTime * 0.42) * 0.05;
     camera.lookAt(tmp.current.tgt);
-    camera.rotateZ(-mx * 0.035); // subtle banking
+    camera.rotateZ(-mx * 0.04); // playful banking
 
-    // Velocity-reactive FOV + hyperdrive easter egg punch.
-    const hyper = st.hyperdriveUntil > performance.now() ? 1 : 0;
-    const targetFov = 42 + Math.min(Math.abs(st.velocity) * 0.22, 9) + hyper * 16;
+    // Velocity-reactive FOV — fast scrolls feel like a zoom-burst toy cam.
+    const targetFov = 45 + Math.min(Math.abs(st.velocity) * 0.2, 8);
     cur.current.fov = MathUtils.damp(cur.current.fov, targetFov, 4, dt);
     if (Math.abs(camera.fov - cur.current.fov) > 0.01) {
       camera.fov = cur.current.fov;
@@ -158,3 +163,4 @@ export default function CameraRig() {
 
   return null;
 }
+

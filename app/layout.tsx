@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Baloo_2, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const serif = Fraunces({
+const display = Baloo_2({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-serif",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -25,11 +24,11 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://kaelvoss.dev"),
   title: {
-    default: "Kael Voss — Creative Developer",
-    template: "%s — Kael Voss",
+    default: "Umesh — MERN Architect",
+    template: "%s — Umesh",
   },
   description:
-    "A cinematic, scroll-driven 3D portfolio. One continuous world in seven chapters — from cosmic noise to a glowing portal. Built with Next.js, React Three Fiber and custom GLSL.",
+    "Memphis Reborn — a bright, tactile toy-universe portfolio. One continuous daylight soundstage: a toybox lid, a gumball hub, four project playsets, a circuit train and a rocket launch pad. Built with Next.js, React Three Fiber and custom GLSL.",
   keywords: [
     "creative developer",
     "webgl portfolio",
@@ -38,32 +37,35 @@ export const metadata: Metadata = {
     "GLSL",
     "creative coding",
   ],
-  authors: [{ name: "Kael Voss" }],
+  authors: [{ name: "Umesh" }],
   openGraph: {
     type: "website",
     url: "/",
-    siteName: "Kael Voss",
-    title: "Kael Voss — Creative Developer",
-    description: "A cinematic, scroll-driven 3D portfolio in seven chapters.",
+    siteName: "Umesh",
+    title: "Umesh — MERN Architect",
+    description: "A bright, tactile toy-universe scroll through a developer's work.",
     images: [{ url: "/og.jpg", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kael Voss — Creative Developer",
-    description: "A cinematic, scroll-driven 3D portfolio in seven chapters.",
+    title: "Umesh — MERN Architect",
+    description: "A bright, tactile toy-universe scroll through a developer's work.",
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050508",
+  themeColor: "#FFF7EC",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
       <body className="antialiased">{children}</body>
     </html>
   );

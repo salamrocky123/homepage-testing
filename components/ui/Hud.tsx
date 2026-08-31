@@ -1,15 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { CHAPTER_META, DEFAULT_RANGES, ORDER, PROJECTS } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { lenisBox } from "@/components/SmoothScroll";
-
-const KONAMI = [
-  "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
-  "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a",
-];
 
 export default function Hud() {
   const railFill = useRef<HTMLDivElement>(null);
@@ -18,7 +13,6 @@ export default function Hud() {
   const label = useRef<HTMLSpanElement>(null);
   const readout = useRef<HTMLDivElement>(null);
   const lastChapter = useRef("");
-  const [toast, setToast] = useState<string | null>(null);
 
   // Per-frame HUD updates without React re-renders.
   useEffect(() => {
@@ -30,7 +24,7 @@ export default function Hud() {
       if (hint.current) {
         hint.current.style.opacity = String(Math.max(0, 1 - st.progress * 30));
       }
-      let id = "finale";
+      let id = "signal";
       for (const [k, r] of Object.entries(st.ranges)) {
         if (st.progress >= r[0] && st.progress < r[1]) {
           id = k;
@@ -55,22 +49,6 @@ export default function Hud() {
     return () => gsap.ticker.remove(tick);
   }, []);
 
-  // ↑↑↓↓←→←→BA → hyperdrive.
-  useEffect(() => {
-    let seq: string[] = [];
-    const onKey = (e: KeyboardEvent) => {
-      seq.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
-      seq = seq.slice(-KONAMI.length);
-      if (seq.join(",") === KONAMI.join(",")) {
-        useStore.getState().pingHyperdrive();
-        setToast("HYPERDRIVE ENGAGED");
-        setTimeout(() => setToast(null), 2400);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const go = (sel: string) =>
     lenisBox.current?.scrollTo(sel, { duration: 1.8 });
 
@@ -78,12 +56,13 @@ export default function Hud() {
     <div className="hud">
       <header className="hud-top">
         <button className="wordmark" onClick={() => go("#top")} aria-label="Back to start">
-          KV<span>©25</span>
+          U<span>©25</span>
         </button>
         <nav aria-label="Chapters">
-          <button onClick={() => go("#about")}>ABOUT</button>
-          <button onClick={() => go("#work")}>WORK</button>
-          <button onClick={() => go("#contact")}>CONTACT</button>
+          <button onClick={() => go("#about")}>THE HUB</button>
+          <button onClick={() => go("#work")}>TOYBOX</button>
+          <button onClick={() => go("#skills")}>TRAINS</button>
+          <button onClick={() => go("#contact")}>LAUNCH PAD</button>
         </nav>
       </header>
 
@@ -98,19 +77,17 @@ export default function Hud() {
       {/* Chapter indicator */}
       <div className="chapter-ind" aria-live="polite">
         <span ref={num} className="chapter-num">00</span>
-        <span ref={label} className="chapter-label">THE VOID</span>
+        <span ref={label} className="chapter-label">THE TOYBOX LID</span>
       </div>
 
-      {/* Hovered project readout */}
+      {/* Hovered organ readout */}
       <div ref={readout} className="hover-readout" aria-hidden />
 
       {/* Scroll hint */}
       <div ref={hint} className="hint">
         <span className="mouse" />
-        SCROLL TO ENTER
+        SCROLL TO OPEN THE TOYBOX
       </div>
-
-      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }

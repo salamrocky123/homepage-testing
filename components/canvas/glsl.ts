@@ -1,10 +1,10 @@
 /**
- * Central GLSL library.
- * Every custom material on the site composes from these chunks.
- * Technique notes are inline where a trick is non-obvious.
+ * MEMPHIS REBORN — central GLSL library.
+ * A daylight soundstage: gradient sky with a hand-drawn sun, terrazzo
+ * studio floor, and wind-drifting candy sprinkles. Bright by design.
  */
 
-/* Ashima 3D simplex noise — the workhorse for organic motion. */
+/* Ashima 3D simplex noise — available for set pieces that need it. */
 const SIMPLEX = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -54,7 +54,6 @@ float snoise(vec3 v){
 }
 `;
 
-/** 4-octave fractal Brownian motion built on snoise. */
 const FBM = /* glsl */ `
 float fbm(vec3 p){
   float f=0.0,a=0.5;
@@ -65,317 +64,122 @@ float fbm(vec3 p){
 
 export const NOISE3 = SIMPLEX + FBM;
 
-/* Shared vertex stage: world pos / normal / view vector / uv. */
-export const VERT_UV = /* glsl */ `
-varying vec3 vN;varying vec3 vV;varying vec3 vW;varying vec2 vUv;
+/* ================================================================== */
+/* SKY DOME — daylight gradient, sun disc, slow hand-drawn rays.        */
+/* Rendered on a giant inverted sphere.                                 */
+/* ================================================================== */
+export const SKY_VERT = /* glsl */ `
+varying vec3 vDir;
 void main(){
-  vec4 wp=modelMatrix*vec4(position,1.0);
-  vW=wp.xyz;vUv=uv;
-  vN=normalize(mat3(modelMatrix)*normal);
-  vV=cameraPosition-wp.xyz;
-  gl_Position=projectionMatrix*viewMatrix*wp;
+  vDir = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
-/* ------------------------------------------------------------------ */
-/* GLASS — fresnel-rimmed dark glass with drifting energy bands.
- * Used by the Genesis monolith and the finale contact card.
- * uBandScale retunes band frequency per use.                          */
-/* ------------------------------------------------------------------ */
-export const MONO_VERT = /* glsl */ `
-varying vec3 vN;varying vec3 vV;varying vec3 vW;
+export const SKY_FRAG = /* glsl */ `
+varying vec3 vDir;
+uniform vec3 uTop, uHorizon, uSunCol;
+uniform vec3 uSunDir;
 uniform float uTime;
-${NOISE3}
 void main(){
-  // Subtle surface breathing — geometry feels alive without deforming silhouette.
-  vec3 p=position+normal*0.06*snoise(position*0.8+uTime*0.18);
-  vec4 wp=modelMatrix*vec4(p,1.0);
-  vW=wp.xyz;
-  vN=normalize(mat3(modelMatrix)*normal);
-  vV=cameraPosition-wp.xyz;
-  gl_Position=projectionMatrix*viewMatrix*wp;
+  vec3 d = normalize(vDir);
+  float up = max(d.y, 0.0);
+  vec3 col = mix(uHorizon, uTop, pow(up, 0.65));
+  float s = dot(d, normalize(uSunDir));
+  col += uSunCol * smoothstep(0.99920, 0.99975, s) * 1.35;
+  col += uSunCol * pow(max(s, 0.0), 48.0) * 0.28;
+  float ang = atan(d.x, d.z);
+  float rays = 0.5 + 0.5 * sin(ang * 14.0 + uTime * 0.12);
+  col += uSunCol * rays * 0.045 * smoothstep(0.15, 0.9, up);
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-export const GLASS_FRAG = /* glsl */ `
-varying vec3 vN;varying vec3 vV;varying vec3 vW;
-uniform float uTime,uOpacity,uBandScale;
-uniform vec3 uBase,uAccent;
-${NOISE3}
+/* ================================================================== */
+/* STUDIO FLOOR — cream terrazzo with candy confetti chips and soft     */
+/* ink seams, fading into the horizon haze.                             */
+/* ================================================================== */
+export const GROUND_VERT = /* glsl */ `
+varying vec3 vW;
 void main(){
-  vec3 N=normalize(vN),V=normalize(vV);
-  float fres=pow(1.0-abs(dot(N,V)),2.6);          // grazing-angle rim
-  float bands=fbm(vec3(vW.y*uBandScale,vW.x*0.35,uTime*0.12));
-  vec3 col=uBase + uAccent*fres*1.35;             // gold rim → bloom picks it up
-  col+=uAccent*smoothstep(0.55,0.95,bands)*0.40;  // internal aurora bands
-  col+=vec3(0.45,0.75,1.0)*pow(fres,3.0)*0.5;     // cool fringe for chromatic depth
-  gl_FragColor=vec4(col,uOpacity);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
 }
 `;
 
-/* ------------------------------------------------------------------ */
-/* IRIDESCENT — thin-film approximation via cosine palette driven by
- * view angle + uv + time. Cheap, gorgeous, unique per panel (uPhase). */
-/* ------------------------------------------------------------------ */
-export const IRIDESCENT_FRAG = /* glsl */ `
-varying vec3 vN;varying vec3 vV;varying vec2 vUv;
-uniform float uTime,uPhase,uHover;
-uniform vec3 uAccent;
+export const GROUND_FRAG = /* glsl */ `
+varying vec3 vW;
+uniform vec3 uBase, uAlt, uLine, uHorizon;
+uniform vec3 uDotA, uDotB, uDotC, uDotD;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(){
-  vec3 N=normalize(vN),V=normalize(vV);
-  float ndv=abs(dot(N,V));
-  float film=ndv*3.5+vUv.x*1.6+vUv.y*0.9+uTime*0.18+uPhase;
-  vec3 iri=0.5+0.5*cos(6.28318*(film+vec3(0.0,0.33,0.67)));
-  vec3 col=mix(uAccent*0.22,iri,0.60)
-         + vec3(1.0)*pow(1.0-ndv,3.0)*(0.9+uHover*0.8)
-         + uAccent*uHover*0.35;
-  float a=0.72+0.22*pow(1.0-ndv,2.0);
-  gl_FragColor=vec4(col,a);
+  vec2 g = vW.xz;
+  vec2 cid = floor(g / 7.0);
+  float chk = mod(cid.x + cid.y, 2.0);
+  vec3 col = mix(uBase, uAlt, chk * 0.75);
+  vec2 did = floor(g / 1.7);
+  vec2 f = fract(g / 1.7) - 0.5;
+  float h = hash(did);
+  vec2 off = vec2(hash(did + 1.1), hash(did + 2.2)) - 0.5;
+  float r = 0.10 + 0.13 * hash(did + 7.3);
+  float dotty = 1.0 - smoothstep(r - 0.05, r, length(f + off * 0.55));
+  vec3 dotCol = h < 0.25 ? uDotA : h < 0.5 ? uDotB : h < 0.75 ? uDotC : uDotD;
+  col = mix(col, dotCol, dotty * step(0.42, h));
+  vec2 lg = abs(fract(g / 7.0) - 0.5);
+  float seam = smoothstep(0.487, 0.5, max(lg.x, lg.y));
+  col = mix(col, uLine, seam * 0.16);
+  float dist = length(g);
+  col = mix(col, uHorizon, smoothstep(170.0, 520.0, dist));
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-/* ------------------------------------------------------------------ */
-/* PLANET — vertex-displaced terrain; normals reconstructed in fragment
- * via screen-space derivatives → crisp low-poly faceting for free.    */
-/* ------------------------------------------------------------------ */
-export const PLANET_VERT = /* glsl */ `
-varying vec3 vW;varying vec3 vObj;
-uniform float uTime;
-${NOISE3}
+/* ================================================================== */
+/* SPRINKLES — wind-drifting confetti (capsules + dots), candy colored. */
+/* Replaces the old starfield entirely.                                 */
+/* ================================================================== */
+export const SPRINKLE_VERT = /* glsl */ `
+attribute float aScale;
+attribute float aSeed;
+uniform float uTime, uSize, uHeight;
+varying float vSeed;
 void main(){
-  vObj=position;
-  vec3 p=position+normal*fbm(position*1.5+uTime*0.02)*0.32;
-  vec4 wp=modelMatrix*vec4(p,1.0);
-  vW=wp.xyz;
-  gl_Position=projectionMatrix*viewMatrix*wp;
+  vec3 p = position;
+  float speed = 0.25 + aSeed * 0.55;
+  p.y = mod(p.y + uTime * speed, uHeight);
+  p.x += sin(uTime * 0.4 + aSeed * 40.0) * (1.0 + aSeed * 2.0);
+  p.z += cos(uTime * 0.3 + aSeed * 60.0) * (1.0 + aSeed * 1.5);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * aScale * (140.0 / max(1.0, -mv.z));
+  vSeed = aSeed;
 }
 `;
 
-export const PLANET_FRAG = /* glsl */ `
-varying vec3 vW;varying vec3 vObj;
-uniform vec3 uIce,uGold;
-${NOISE3}
-void main(){
-  vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));   // faceted normal
-  vec3 V=normalize(cameraPosition-vW);
-  float cont=fbm(vObj*1.7+13.7);
-  vec3 col=mix(vec3(0.02,0.04,0.08),vec3(0.10,0.14,0.19),smoothstep(0.42,0.62,cont));
-  vec3 L=normalize(vec3(0.55,0.75,0.45));
-  col*=0.12+1.05*max(dot(N,L),0.0);
-  float rim=pow(1.0-abs(dot(N,V)),3.0);
-  col+=uIce*rim*0.8+uGold*pow(rim,2.0)*0.25;
-  gl_FragColor=vec4(col,1.0);
-}
-`;
-
-/** Backside atmosphere halo (additive fresnel shell). */
-export const ATMO_FRAG = /* glsl */ `
-varying vec3 vN;varying vec3 vV;
-uniform vec3 uIce;
-void main(){
-  float i=pow(clamp(0.66-dot(normalize(vN),normalize(vV)),0.0,1.0),2.4);
-  gl_FragColor=vec4(uIce*i*1.5,i);
-}
-`;
-
-/* ------------------------------------------------------------------ */
-/* DUST — hero particle field that MORPHS from scattered noise into the
- * monolith's surface grid during Genesis, then bursts into nothing.
- * CPU uploads two position sets once; GPU mixes per-frame.            */
-/* ------------------------------------------------------------------ */
-export const DUST_VERT = /* glsl */ `
-attribute vec3 aTarget;attribute float aSeed;attribute float aScale;
-uniform float uTime,uMorph,uBurst,uSize;
-uniform vec3 uCenter;
-varying float vTw;varying float vSeed;
-void main(){
-  float m=smoothstep(0.0,1.0,uMorph);
-  vec3 p=mix(position,aTarget,m);
-  float drift=1.0-m*0.8;
-  p+=drift*0.45*vec3(
-    sin(uTime*0.50+aSeed*31.0),
-    cos(uTime*0.43+aSeed*47.0),
-    sin(uTime*0.37+aSeed*59.0));
-  // Genesis exit: radial burst away from the monolith.
-  p+=normalize(p-uCenter+vec3(0.001))*uBurst*(6.0+aSeed*8.0);
-  vec4 mv=modelViewMatrix*vec4(p,1.0);
-  gl_Position=projectionMatrix*mv;
-  gl_PointSize=uSize*aScale*(150.0/max(1.0,-mv.z));
-  vTw=0.6+0.4*sin(uTime*(1.2+aSeed*2.0)+aSeed*80.0);
-  vSeed=aSeed;
-}
-`;
-
-export const DUST_FRAG = /* glsl */ `
+export const SPRINKLE_FRAG = /* glsl */ `
+varying float vSeed;
 uniform float uOpacity;
-varying float vTw;varying float vSeed;
 void main(){
-  float d=length(gl_PointCoord-0.5);
-  float a=smoothstep(0.5,0.08,d);
-  vec3 gold=vec3(1.0,0.78,0.45),ice=vec3(0.55,0.80,1.0);
-  vec3 col=mix(gold,ice,step(0.72,vSeed))*(0.7+0.6*vTw);
-  gl_FragColor=vec4(col,a*uOpacity*vTw);
-}
-`;
-
-/* Ambient starfield — persists across the whole journey for parallax depth. */
-export const STAR_VERT = /* glsl */ `
-attribute float aScale;attribute float aSeed;
-uniform float uTime,uSize;
-varying float vTw;varying float vSeed;
-void main(){
-  vec4 mv=modelViewMatrix*vec4(position,1.0);
-  gl_Position=projectionMatrix*mv;
-  gl_PointSize=uSize*aScale*(120.0/max(1.0,-mv.z));
-  vTw=0.55+0.45*sin(uTime*(0.6+aSeed)+aSeed*90.0);
-  vSeed=aSeed;
-}
-`;
-
-export const STAR_FRAG = /* glsl */ `
-varying float vTw;varying float vSeed;
-void main(){
-  float d=length(gl_PointCoord-0.5);
-  float m=smoothstep(0.5,0.1,d);
-  vec3 col=mix(vec3(0.75,0.85,1.0),vec3(1.0,0.9,0.75),step(0.8,vSeed));
-  gl_FragColor=vec4(col,m*vTw*0.9);
-}
-`;
-
-/* ------------------------------------------------------------------ */
-/* RAIN — Matrix-style glyph streaks that converge into a torus knot.
- * Falling position computed analytically in the vertex shader (zero CPU
- * per frame); aMorph blends to precomputed knot targets. Streaks become
- * round sparks as they crystallize.                                   */
-/* ------------------------------------------------------------------ */
-export const RAIN_VERT = /* glsl */ `
-attribute float aX,aZ,aPhase,aSpeed,aScale,aSeed;
-attribute vec3 aTarget;
-uniform float uTime,uMorph,uSize;
-varying float vM;varying float vSeed;
-void main(){
-  float fall=mod(aPhase-uTime*aSpeed,30.0)-15.0;
-  vec3 src=vec3(aX,fall,aZ);
-  float m=smoothstep(0.0,1.0,uMorph);
-  vec3 p=mix(src,aTarget,m);
-  p+=(1.0-m)*vec3(sin(uTime+aSeed*20.0)*0.05,0.0,cos(uTime*0.8+aSeed*17.0)*0.05);
-  p+=sin(uTime*0.6+aSeed*40.0)*0.04*m;            // shimmer on the knot
-  vec4 mv=modelViewMatrix*vec4(p,1.0);
-  gl_Position=projectionMatrix*mv;
-  gl_PointSize=uSize*aScale*(1.0+(1.0-m)*2.4)*(150.0/max(1.0,-mv.z));
-  vM=m;vSeed=aSeed;
-}
-`;
-
-export const RAIN_FRAG = /* glsl */ `
-uniform float uTime,uOpacity;
-varying float vM;varying float vSeed;
-void main(){
-  vec2 c=gl_PointCoord-0.5;
-  c.x*=mix(3.5,1.0,vM);                            // stretch x → vertical streak
-  float d=length(c);
-  float head=smoothstep(0.5,0.05,d);
-  float tail=mix(max(0.0,1.0-abs(c.y)*1.6),1.0,vM);
-  float a=head*tail*uOpacity;
-  vec3 col=mix(vec3(0.35,1.0,0.62),vec3(1.0,0.80,0.45),vM);
-  col*=0.85+0.5*sin(uTime*3.0+vSeed*40.0);
-  gl_FragColor=vec4(col,a);
-}
-`;
-
-/* ------------------------------------------------------------------ */
-/* PORTAL — domain-warped fbm swirl inside the finale ring.            */
-/* ------------------------------------------------------------------ */
-export const PORTAL_FRAG = /* glsl */ `
-varying vec2 vUv;
-uniform float uTime;
-${NOISE3}
-void main(){
-  vec2 p=vUv*2.0-1.0;
-  float r=length(p);
-  float ang=atan(p.y,p.x);
-  float wob=fbm(vec3(p*2.4,uTime*0.07));
-  float sw=ang*1.6+r*3.5-uTime*0.22+wob*2.4;
-  vec3 deep=vec3(0.03,0.05,0.12);
-  vec3 teal=vec3(0.10,0.42,0.46);
-  vec3 gold=vec3(0.98,0.76,0.42);
-  vec3 col=mix(deep,teal,smoothstep(0.95,0.25,r));
-  col=mix(col,gold,smoothstep(0.62,0.05,r)*(0.55+0.45*sin(sw)));
-  col+=gold*exp(-r*3.2)*1.5;                       // hot core → bloom halo
-  float a=smoothstep(1.0,0.88,r);
-  gl_FragColor=vec4(col,a);
-}
-`;
-
-/* ------------------------------------------------------------------ */
-/* NEURAL — traveling gaussian pulses along graph edges & nodes.
- * Each edge/node carries aT ∈ [0,1]; pulse phase = fract(time*k + aT).*/
-/* ------------------------------------------------------------------ */
-export const VERT_PASS_T = /* glsl */ `
-attribute float aT;
-varying float vT;
-void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
-`;
-
-export const EDGE_FRAG = /* glsl */ `
-varying float vT;
-uniform float uTime,uOpacity;
-uniform vec3 uColor;
-void main(){
-  float ph=fract(uTime*0.07+vT);
-  float pulse=exp(-pow((ph-0.5)*7.0,2.0));
-  gl_FragColor=vec4(uColor,(0.05+0.90*pulse)*uOpacity);
-}
-`;
-
-export const NODE_VERT = /* glsl */ `
-attribute float aT;attribute float aScale;
-uniform float uSize;
-varying float vT;
-void main(){
-  vT=aT;
-  vec4 mv=modelViewMatrix*vec4(position,1.0);
-  gl_Position=projectionMatrix*mv;
-  gl_PointSize=uSize*aScale*(120.0/max(1.0,-mv.z));
-}
-`;
-
-export const NODE_FRAG = /* glsl */ `
-varying float vT;
-uniform float uTime,uOpacity;
-uniform vec3 uColor;
-void main(){
-  float ph=fract(uTime*0.07+vT);
-  float pulse=exp(-pow((ph-0.5)*7.0,2.0));
-  float d=length(gl_PointCoord-0.5);
-  float m=smoothstep(0.5,0.1,d);
-  gl_FragColor=vec4(uColor*(0.7+0.8*pulse),m*(0.35+0.65*pulse)*uOpacity);
-}
-`;
-
-/* Finale rising motes. */
-export const MOTE_VERT = /* glsl */ `
-attribute float aSeed;attribute float aScale;
-uniform float uTime,uSize;
-varying float vA;
-void main(){
-  vec3 p=position;
-  float sp=0.12+aSeed*0.25;
-  p.y=mod(position.y+uTime*sp,9.0)-2.0;
-  p.x+=sin(uTime*0.4+aSeed*40.0)*0.3;
-  vec4 mv=modelViewMatrix*vec4(p,1.0);
-  gl_Position=projectionMatrix*mv;
-  gl_PointSize=uSize*aScale*(120.0/max(1.0,-mv.z));
-  vA=1.0-(p.y+2.0)/9.0;
-}
-`;
-
-export const MOTE_FRAG = /* glsl */ `
-uniform float uOpacity;
-varying float vA;
-void main(){
-  float d=length(gl_PointCoord-0.5);
-  float m=smoothstep(0.5,0.1,d);
-  gl_FragColor=vec4(vec3(1.0,0.82,0.55),m*vA*0.5*uOpacity);
+  vec2 p = gl_PointCoord - 0.5;
+  float a = vSeed * 6.2831;
+  float c = cos(a), s = sin(a);
+  p = mat2(c, -s, s, c) * p;
+  float m;
+  if (vSeed > 0.5) {
+    vec2 q = abs(p);
+    float dcap = length(vec2(max(q.x - 0.16, 0.0), q.y));
+    m = 1.0 - smoothstep(0.07, 0.12, dcap);
+  } else {
+    m = 1.0 - smoothstep(0.17, 0.25, length(p));
+  }
+  float band = fract(vSeed * 7.0);
+  vec3 col = band < 0.2 ? vec3(1.0, 0.42, 0.42)
+           : band < 0.4 ? vec3(1.0, 0.85, 0.24)
+           : band < 0.6 ? vec3(0.42, 0.80, 0.47)
+           : band < 0.8 ? vec3(0.30, 0.59, 1.0)
+           : vec3(0.78, 0.49, 1.0);
+  float tw = 0.78 + 0.22 * sin(vSeed * 90.0);
+  gl_FragColor = vec4(col, m * uOpacity * tw);
 }
 `;
